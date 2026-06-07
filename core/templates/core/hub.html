@@ -1,0 +1,699 @@
+{% extends "core/base.html" %}
+
+{% block title %}Hub — UKBIC De-Gas Simulation{% endblock %}
+
+{% block content %}
+<style>
+  /* Hero Section */
+  .hero-section {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
+    overflow: hidden;
+  }
+  .hero-content {
+    max-width: 900px;
+    text-align: center;
+    z-index: 1;
+  }
+  .hero-eyebrow {
+    font-size: 12px;
+    color: var(--teal);
+    font-family: var(--mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .hero-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+  .hero-title em {
+    color: var(--teal);
+    font-style: italic;
+  }
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--text2);
+    line-height: 1.7;
+    max-width: 700px;
+    margin: 0 auto 40px;
+  }
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .hero-btn {
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-btn-primary {
+    background: var(--teal);
+    color: #000;
+    border: none;
+  }
+  .hero-btn-primary:hover {
+    background: var(--teal2);
+    transform: translateY(-2px);
+  }
+  .hero-btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .hero-btn-secondary:hover {
+    background: var(--surface2);
+    border-color: var(--border2);
+  }
+
+  /* Stats Section */
+  .stats-section {
+    padding: 80px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 48px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-bottom: 8px;
+    font-family: var(--serif);
+  }
+  .stat-label {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .stat-sub {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  /* About Section */
+  .about-section {
+    padding: 100px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  .section-label {
+    font-size: 12px;
+    color: var(--teal);
+    font-family: var(--mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+  .section-description {
+    font-size: 16px;
+    color: var(--text2);
+    line-height: 1.7;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    margin-bottom: 60px;
+  }
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    transition: all 0.3s ease;
+  }
+  .about-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-4px);
+  }
+  .about-card-label {
+    font-size: 11px;
+    color: var(--teal);
+    font-family: var(--mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .about-card h3 {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .about-card p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* Funding Strip */
+  .funding-strip {
+    background: linear-gradient(135deg, var(--teal-dim) 0%, var(--blue-dim) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .funding-strip h4 {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .funding-strip p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    max-width: 600px;
+  }
+
+  /* Publications Section */
+  .publications-section {
+    padding: 100px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .pub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+  }
+  .pub-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.3s ease;
+  }
+  .pub-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+  }
+  .pub-type {
+    font-size: 11px;
+    color: var(--teal);
+    font-family: var(--mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .pub-card h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .pub-card .pub-author {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .pub-card .pub-date {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 12px;
+  }
+  .pub-card p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .pub-link {
+    color: var(--teal);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pub-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 60px 20px 100px;
+  }
+  .footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .footer-logo {
+    width: 40px;
+    height: 40px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #000;
+    font-family: var(--mono);
+  }
+  .footer-brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .footer-brand-name span {
+    color: var(--teal);
+  }
+  .footer-description {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 32px;
+    max-width: 500px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .footer-link {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .footer-link:hover {
+    color: var(--teal);
+  }
+  .footer-bottom {
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* Quick Access Cards */
+  .quick-access-section {
+    padding: 60px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .quick-access-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .quick-access-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quick-access-card:hover {
+    border-color: var(--teal);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0, 201, 167, 0.15);
+  }
+  .quick-access-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--teal-dim);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--teal);
+  }
+  .quick-access-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--text);
+  }
+  .quick-access-desc {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin: 0;
+    flex-grow: 1;
+  }
+  .quick-access-arrow {
+    font-size: 20px;
+    color: var(--teal);
+    font-weight: 500;
+    align-self: flex-end;
+  }
+
+  /* Reveal Animation */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-reveal].visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  [data-reveal][data-delay='1'] { transition-delay: 0.1s; }
+  [data-reveal][data-delay='2'] { transition-delay: 0.2s; }
+  [data-reveal][data-delay='3'] { transition-delay: 0.3s; }
+  [data-reveal][data-delay='4'] { transition-delay: 0.4s; }
+
+  @media (max-width: 768px) {
+    .hero-title {
+      font-size: 32px;
+    }
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+    .funding-strip {
+      flex-direction: column;
+      text-align: center;
+    }
+    .pub-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content" data-reveal>
+    <div class="hero-eyebrow">
+      <div class="hero-dot"></div>
+      UK Battery Industrialisation Centre · Since 2021
+    </div>
+    <h1 class="hero-title">
+      The UK's National<br>
+      <em>Battery Manufacturing</em><br>
+      Development Facility
+    </h1>
+    <p class="hero-subtitle">
+      Bridging the gap between laboratory research and successful mass production. UKBIC provides state-of-the-art equipment, deep technical expertise, and specialist training to help manufacturers validate processes and reduce investment risk.
+    </p>
+    <div class="hero-buttons">
+      <a href="https://www.ukbic.co.uk" target="_blank" class="hero-btn hero-btn-primary">
+        Visit ukbic.co.uk ↗
+      </a>
+      <button class="hero-btn hero-btn-secondary" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+        About UKBIC ↓
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Access Cards -->
+<section class="quick-access-section">
+  <div class="quick-access-grid">
+    <a href="/sim/" class="quick-access-card" data-reveal>
+      <div class="quick-access-icon">▶</div>
+      <h3 class="quick-access-title">Simulation</h3>
+      <p class="quick-access-desc">Run physics-based de-gas simulations with Rayleigh-Plesset bubble dynamics model</p>
+      <span class="quick-access-arrow">→</span>
+    </a>
+    <a href="/results/" class="quick-access-card" data-reveal data-delay="1">
+      <div class="quick-access-icon">📊</div>
+      <h3 class="quick-access-title">Compare Results</h3>
+      <p class="quick-access-desc">View and analyze simulation results, compare parameter sets, and identify optimal conditions</p>
+      <span class="quick-access-arrow">→</span>
+    </a>
+    <a href="/account/" class="quick-access-card" data-reveal data-delay="2">
+      <div class="quick-access-icon">👤</div>
+      <h3 class="quick-access-title">Account</h3>
+      <p class="quick-access-desc">Manage your subscription plan, update profile settings, and view account details</p>
+      <span class="quick-access-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section" id="stats">
+  <div class="stats-grid">
+    <div class="stat-item" data-reveal>
+      <div class="stat-value">£130M</div>
+      <div class="stat-label">Facility investment</div>
+      <div class="stat-sub">Government-backed, part of the Faraday Battery Challenge</div>
+    </div>
+    <div class="stat-item" data-reveal data-delay="1">
+      <div class="stat-value">18,500m²</div>
+      <div class="stat-label">Manufacturing space</div>
+      <div class="stat-sub">End-to-end electrode and cell assembly lines</div>
+    </div>
+    <div class="stat-item" data-reveal data-delay="2">
+      <div class="stat-value">100+</div>
+      <div class="stat-label">Engineers & staff</div>
+      <div class="stat-sub">Technicians, engineers, and support specialists</div>
+    </div>
+    <div class="stat-item" data-reveal data-delay="3">
+      <div class="stat-value">2,021</div>
+      <div class="stat-label">Opened by PM Johnson</div>
+      <div class="stat-sub">First facility of its kind in the world</div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section" id="about">
+  <div class="section-header" data-reveal>
+    <div class="section-label">About UKBIC</div>
+    <h2 class="section-title">
+      Built for <em>scale-up</em>,<br>
+      open to industry
+    </h2>
+    <p class="section-description">
+      UKBIC provides the missing link between battery technology that has proved promising at laboratory scale and successful, high-volume mass production. Any organisation scaling battery technology towards commercialisation can access the facility.
+    </p>
+  </div>
+  
+  <div class="about-grid">
+    <div class="about-card" data-reveal data-delay="1">
+      <div class="about-card-label">Mission</div>
+      <h3>Reducing commercial risk</h3>
+      <p>Our open-access facility bridges the gap between research and high-volume manufacturing, helping organisations validate processes before committing to large-scale capital investment.</p>
+    </div>
+    <div class="about-card" data-reveal data-delay="2">
+      <div class="about-card-label">Who We Serve</div>
+      <h3>Open to the world</h3>
+      <p>UKBIC welcomes manufacturers, entrepreneurs, researchers, and educators from the UK and worldwide — covering electric vehicles, static energy storage, aerospace, rail, and industrial applications.</p>
+    </div>
+    <div class="about-card" data-reveal data-delay="3">
+      <div class="about-card-label">Capabilities</div>
+      <h3>Full end-to-end lines</h3>
+      <p>From electrode mixing, coating and calendering — through cylindrical and pouch cell assembly — to formation, ageing, testing, and battery module and pack structures. Pilot and industrial-scale.</p>
+    </div>
+    <div class="about-card" data-reveal data-delay="4">
+      <div class="about-card-label">Training & Skills</div>
+      <h3>Developing the workforce</h3>
+      <p>Accredited by EAL as a learning centre for battery manufacturing. With seven UK gigafactories projected by 2040, UKBIC is developing the skills the supply chain will need to deliver them.</p>
+    </div>
+  </div>
+
+  <div class="funding-strip" data-reveal>
+    <div>
+      <h4>Part of the Faraday Battery Challenge</h4>
+      <p>Funded by UK Research and Innovation (UKRI) and the Industrial Strategy Challenge Fund. Delivered through a consortium of Coventry City Council, Coventry & Warwickshire LEP, and WMG at the University of Warwick. Created in 2018 following a competition led by the Advanced Propulsion Centre.</p>
+    </div>
+    <a href="https://www.ukbic.co.uk" target="_blank" class="hero-btn hero-btn-primary">
+      Learn more ↗
+    </a>
+  </div>
+</section>
+
+<!-- Publications Section -->
+<section class="publications-section" id="publications">
+  <div class="section-header" data-reveal>
+    <div class="section-label">Publications from ukbic.co.uk</div>
+    <h2 class="section-title">Research & knowledge</h2>
+    <p class="section-description">
+      Peer-reviewed papers, white papers and CFD case studies published by the UKBIC technology team — covering slurry rheology, de-gassing, coating, calendering, and energy efficiency.
+    </p>
+  </div>
+
+  <div class="pub-grid">
+    <div class="pub-card" data-reveal data-delay="1">
+      <div class="pub-type">White Paper</div>
+      <h3>Optimising Electrode Quality: Controlling Air in Battery Slurries for Superior Coating Performance</h3>
+      <div class="pub-author">Dr Helen Walker & Andrew Robinson</div>
+      <div class="pub-date">Feb 2026</div>
+      <p>Air bubbles introduced during mixing cause voids in coated electrodes — this paper covers the physics-based de-gas model, equipment redesign, and best practices developed at UKBIC. The simulation on this platform is based on this work.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+
+    <div class="pub-card" data-reveal data-delay="2">
+      <div class="pub-type">White Paper</div>
+      <h3>Prediction of Electrode Calendering Defects Through Finite Element Modelling</h3>
+      <div class="pub-author">UKBIC Technology Team</div>
+      <div class="pub-date">Sep 2025</div>
+      <p>FEA-based model predicting defect formation during the calendering process — bridging computational simulation and real manufacturing outcomes.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+
+    <div class="pub-card" data-reveal data-delay="3">
+      <div class="pub-type">CFD / Multiphysics</div>
+      <h3>Slot Die Coating CFD Simulation Case Study</h3>
+      <div class="pub-author">Dr Helen Walker</div>
+      <div class="pub-date">Feb 2025</div>
+      <p>Use of multiphysics models for process improvement of slot-die coating — reducing coating defects and improving film uniformity.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+
+    <div class="pub-card" data-reveal data-delay="4">
+      <div class="pub-type">White Paper</div>
+      <h3>Battery Electrode Slurry Rheology and Its Impact on Manufacturing</h3>
+      <div class="pub-author">UKBIC Technology Team</div>
+      <div class="pub-date">Nov 2024</div>
+      <p>How viscosity, shear thinning and particle suspension behaviour in battery slurries directly affect coating quality and electrode performance.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+
+    <div class="pub-card" data-reveal data-delay="1">
+      <div class="pub-type">White Paper</div>
+      <h3>Pathways to Reduce Energy Consumption in Lithium-ion Battery Cell Manufacturing</h3>
+      <div class="pub-author">UKBIC Technology Team</div>
+      <div class="pub-date">Nov 2022</div>
+      <p>Identifies the most energy-intensive process steps in cell manufacturing and maps viable pathways to reduce consumption at scale.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+
+    <div class="pub-card" data-reveal data-delay="2">
+      <div class="pub-type">Brochure</div>
+      <h3>UKBIC Brochure — Capabilities & Facilities Overview</h3>
+      <div class="pub-author">UKBIC Communications</div>
+      <div class="pub-date">Feb 2026</div>
+      <p>Full overview of UKBIC's 18,500m² facility, process capabilities from mixing to formation, and how to engage with the centre.</p>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="pub-link">Read on ukbic.co.uk →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="footer-logo">UK</div>
+      <div class="footer-brand-name"><span>UK</span>BIC</div>
+    </div>
+    <p class="footer-description">
+      UK Battery Industrialisation Centre — the UK's national battery manufacturing development facility, based in Coventry.
+    </p>
+    <div class="footer-links">
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">ukbic.co.uk</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">Brochure</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">Training Courses</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">Research</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">De-Gas White Paper</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">Calendering FEA</a>
+      <a href="https://www.ukbic.co.uk" target="_blank" class="footer-link">Slot Die CFD</a>
+    </div>
+    <div class="footer-bottom">
+      © 2026 UK Battery Industrialisation Centre · Rowley Rd, Baginton, Coventry CV8 3AL<br>
+      De-Gas Simulation Platform · Authorised Access Only
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const revealElements = document.querySelectorAll('[data-reveal]');
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  revealElements.forEach(el => observer.observe(el));
+});
+</script>
+{% endblock %}

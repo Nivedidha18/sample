@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}UKBIC — De-Gas Simulation Platform{% endblock %}</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #06080c;
+        --bg2: #0c1018;
+        --surface: #111620;
+        --surface2: #171e2c;
+        --border: rgba(255, 255, 255, 0.06);
+        --border2: rgba(255, 255, 255, 0.11);
+        --teal: #00c9a7;
+        --teal2: #00e5c0;
+        --teal-dim: rgba(0, 201, 167, 0.1);
+        --teal-glow: rgba(0, 201, 167, 0.22);
+        --amber: #f5a623;
+        --amber-dim: rgba(245, 166, 35, 0.1);
+        --blue: #4a9eff;
+        --blue-dim: rgba(74, 158, 255, 0.1);
+        --red: #ff5c5c;
+        --text: #e4e8f0;
+        --text2: #7a8aa0;
+        --text3: #3f4f60;
+        --sans: 'DM Sans', sans-serif;
+        --mono: 'DM Mono', monospace;
+        --serif: 'Fraunces', serif;
+        --nav-h: 60px;
+        --bottom-nav-h: 70px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: var(--bottom-nav-h);
+      }
+
+      /* ─── BOTTOM NAVIGATION ─── */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: var(--bottom-nav-h);
+        background: rgba(6, 8, 12, 0.95);
+        backdrop-filter: blur(24px);
+        border-top: 1px solid var(--border2);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        z-index: 1000;
+        padding: 0 16px;
+      }
+      .bottom-nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 12px 20px;
+        border: none;
+        background: none;
+        color: var(--text2);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        border-radius: 8px;
+      }
+      .bottom-nav-item:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .bottom-nav-item.active {
+        color: var(--teal);
+        background: rgba(0, 201, 167, 0.08);
+      }
+      .bottom-nav-label {
+        font-size: 13px;
+        letter-spacing: 0.3px;
+      }
+
+      /* ─── PAGE CONTAINER ─── */
+      .page-container {
+        min-height: calc(100vh - var(--bottom-nav-h));
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* ─── PAGE HEADER ─── */
+      .page-header {
+        margin-bottom: 32px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .page-title {
+        font-family: var(--serif);
+        font-size: 32px;
+        font-weight: 300;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+      }
+      .page-subtitle {
+        font-size: 14px;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+
+      /* ─── CARDS ─── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+      .card-content {
+        font-size: 14px;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+
+      /* ─── BUTTONS ─── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        text-decoration: none;
+      }
+      .btn-primary {
+        background: var(--teal);
+        color: #000;
+      }
+      .btn-primary:hover {
+        background: var(--teal2);
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: var(--surface2);
+        border-color: var(--border2);
+      }
+      .btn-danger {
+        background: rgba(255, 92, 92, 0.1);
+        color: var(--red);
+        border: 1px solid rgba(255, 92, 92, 0.3);
+      }
+      .btn-danger:hover {
+        background: rgba(255, 92, 92, 0.2);
+        border-color: rgba(255, 92, 92, 0.5);
+      }
+
+      /* ─── FORM ELEMENTS ─── */
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-label {
+        display: block;
+        font-size: 12px;
+        color: var(--text3);
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-family: var(--mono);
+      }
+      .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        transition: all 0.2s ease;
+      }
+      .form-input:focus {
+        outline: none;
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(0, 201, 167, 0.1);
+      }
+      .form-input::placeholder {
+        color: var(--text3);
+      }
+
+      /* ─── LOCK OVERLAY ─── */
+      .lock-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(6, 8, 12, 0.85);
+        backdrop-filter: blur(8px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        border-radius: inherit;
+      }
+      .lock-overlay.hidden {
+        display: none;
+      }
+      .lock-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: var(--text3);
+      }
+      .lock-title {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--text);
+      }
+      .lock-description {
+        font-size: 14px;
+        color: var(--text2);
+        text-align: center;
+        max-width: 300px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+      }
+      .lock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: var(--amber-dim);
+        border: 1px solid rgba(245, 166, 35, 0.3);
+        border-radius: 20px;
+        font-size: 11px;
+        color: var(--amber);
+        font-family: var(--mono);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 768px) {
+        .page-container {
+          padding: 16px;
+        }
+        .page-title {
+          font-size: 24px;
+        }
+        .bottom-nav-item {
+          padding: 8px 12px;
+        }
+        .bottom-nav-label {
+          font-size: 9px;
+        }
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div class="page-container">
+      {% block content %}{% endblock %}
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/hub/" class="bottom-nav-item {% if request.path == '/hub/' or request.path == '/' %}active{% endif %}">
+        <span class="bottom-nav-label">Research</span>
+      </a>
+      <a href="/sim/" class="bottom-nav-item {% if request.path == '/sim/' %}active{% endif %}">
+        <span class="bottom-nav-label">Sim</span>
+      </a>
+      <a href="/results/" class="bottom-nav-item {% if request.path == '/results/' %}active{% endif %}">
+        <span class="bottom-nav-label">Compare Results</span>
+      </a>
+      <a href="/account/" class="bottom-nav-item {% if request.path == '/account/' %}active{% endif %}">
+        <span class="bottom-nav-label">Account</span>
+      </a>
+    </nav>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

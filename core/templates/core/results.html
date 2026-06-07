@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+
+{% block title %}Results — UKBIC De-Gas Simulation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Simulation Results</h1>
+  <p class="page-subtitle">View and analyze your simulation runs</p>
+</div>
+
+<div class="card">
+  <h2 class="card-title">📊 Recent Simulations</h2>
+  <div class="card-content">
+    <p id="no-results">No simulation results yet. Run your first simulation to see results here.</p>
+    <div id="results-container" style="display: none;">
+      <!-- Results will be populated dynamically -->
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">📈 Analysis</h2>
+  <div class="card-content">
+    <p>Compare different parameter sets and analyze trends across multiple simulation runs. Charts and visualizations help identify optimal degassing conditions.</p>
+    <div style="margin-top: 16px;">
+      <button class="btn btn-secondary" onclick="alert('Analysis features coming soon!')">Launch Analysis Tool</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check for stored results in localStorage
+    const storedResults = localStorage.getItem('degas_simulation_results');
+    if (storedResults) {
+      const results = JSON.parse(storedResults);
+      displayResults(results);
+    }
+  });
+
+  function displayResults(results) {
+    const container = document.getElementById('results-container');
+    const noResults = document.getElementById('no-results');
+    
+    if (results && results.length > 0) {
+      noResults.style.display = 'none';
+      container.style.display = 'block';
+      
+      container.innerHTML = results.map((result, index) => `
+        <div style="padding: 16px; background: var(--surface2); border-radius: 8px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong style="color: var(--text);">Run #${results.length - index}</strong>
+            <span style="font-size: 12px; color: var(--text3); font-family: var(--mono);">${new Date(result.timestamp).toLocaleString()}</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+            <div>
+              <div style="font-size: 11px; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">Final Radius</div>
+              <div style="font-size: 16px; font-weight: 500; color: var(--teal);">${result.finalRadius?.toFixed(4) || 'N/A'} mm</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">De-gas Time</div>
+              <div style="font-size: 16px; font-weight: 500; color: var(--blue);">${result.degasTime?.toFixed(2) || 'N/A'} s</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">Calc Time</div>
+              <div style="font-size: 16px; font-weight: 500; color: var(--amber);">${result.calcTime?.toFixed(2) || 'N/A'} ms</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+</script>
+{% endblock %}

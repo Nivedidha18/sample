@@ -1,0 +1,104 @@
+{% extends "core/base.html" %}
+
+{% block title %}Account — UKBIC De-Gas Simulation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Account Settings</h1>
+  <p class="page-subtitle">Manage your profile and subscription</p>
+</div>
+
+<div class="card">
+  <h2 class="card-title">👤 Profile Information</h2>
+  <div class="card-content">
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" value="{{ user.username|default:"Guest" }}" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" placeholder="your.email@example.com">
+    </div>
+    <div style="margin-top: 16px;">
+      <button class="btn btn-primary">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">💳 Subscription Plan</h2>
+  <div class="card-content">
+    <div style="margin-bottom: 20px;">
+      <span class="lock-badge">Current Plan: {{ user.profile.plan|default:"Standard" }}</span>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px;">
+      <div style="padding: 20px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--border);">
+        <h3 style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text);">Standard</h3>
+        <p style="font-size: 24px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">£0<span style="font-size: 14px; font-weight: 400; color: var(--text2);">/mo</span></p>
+        <ul style="font-size: 13px; color: var(--text2); line-height: 1.8; list-style: none;">
+          <li>✓ Basic simulation access</li>
+          <li>✓ 10 runs per day</li>
+          <li>✓ Standard parameters</li>
+        </ul>
+        <button class="btn btn-secondary" style="width: 100%; margin-top: 16px;" {% if user.profile.plan == 'standard' %}disabled{% endif %}>
+          {% if user.profile.plan == 'standard' %}Current Plan{% else %}Select{% endif %}
+        </button>
+      </div>
+      
+      <div style="padding: 20px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--teal);">
+        <h3 style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text);">Professional</h3>
+        <p style="font-size: 24px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">£49<span style="font-size: 14px; font-weight: 400; color: var(--text2);">/mo</span></p>
+        <ul style="font-size: 13px; color: var(--text2); line-height: 1.8; list-style: none;">
+          <li>✓ Unlimited simulations</li>
+          <li>✓ Advanced parameters</li>
+          <li>✓ Results export</li>
+          <li>✓ Priority support</li>
+        </ul>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 16px;" {% if user.profile.plan == 'professional' %}disabled{% endif %}>
+          {% if user.profile.plan == 'professional' %}Current Plan{% else %}Upgrade{% endif %}
+        </button>
+      </div>
+      
+      <div style="padding: 20px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--border);">
+        <h3 style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text);">Enterprise</h3>
+        <p style="font-size: 24px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">Custom</p>
+        <ul style="font-size: 13px; color: var(--text2); line-height: 1.8; list-style: none;">
+          <li>✓ Everything in Professional</li>
+          <li>✓ API access</li>
+          <li>✓ Custom integrations</li>
+          <li>✓ Dedicated support</li>
+        </ul>
+        <button class="btn btn-secondary" style="width: 100%; margin-top: 16px;" {% if user.profile.plan == 'enterprise' %}disabled{% endif %}>
+          {% if user.profile.plan == 'enterprise' %}Current Plan{% else %}Contact Sales{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">🔒 Security</h2>
+  <div class="card-content">
+    <div class="form-group">
+      <label class="form-label">Current Password</label>
+      <input type="password" class="form-input" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input type="password" class="form-input" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm New Password</label>
+      <input type="password" class="form-input" placeholder="••••••••">
+    </div>
+    <div style="margin-top: 16px;">
+      <button class="btn btn-secondary">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top: 20px;">
+  <button class="btn btn-danger" onclick="if(confirm('Are you sure you want to sign out?')) window.location.href='/auth/logout/'">Sign Out</button>
+</div>
+{% endblock %}
