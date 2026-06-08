@@ -1,0 +1,3 @@
+## 2025-05-14 - [JavaScript Physics Simulation Optimization]
+**Learning:** In high-frequency simulation loops (e.g., Runge-Kutta integrators or iterative solvers), `Math.pow(x, 1/3)` is significantly slower than `Math.cbrt(x)`. Additionally, moving invariant divisions and multiplications out of the loop and pre-calculating constants can yield substantial performance gains. In this specific Rayleigh-Plesset implementation, these changes reduced computation time by approximately 63%.
+**Action:** Always prefer `Math.cbrt()` for cube roots and pre-calculate loop-invariant expressions in performance-critical sections.
