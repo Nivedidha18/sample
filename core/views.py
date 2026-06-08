@@ -287,21 +287,10 @@ def auth_login(request: HttpRequest):
     if not username or not password:
         return JsonResponse({"ok": False, "error": "missing_credentials"}, status=400)
 
-    # For testing, allow embedded credentials directly
-    # In production, you'd want to use Django authentication only
-    test_creds = {"admin": "admin", "helen": "walker", "andrew": "robinson"}
-    if username in test_creds and test_creds[username] == password:
-        from django.contrib.auth import get_user_model
-        UserModel = get_user_model()
-        user, created = UserModel.objects.get_or_create(username=username)
-        if created or not user.check_password(password):
-            user.set_password(password)
-            user.save()
-    else:
-        # Try Django authentication for other users
-        user = authenticate(request, username=username, password=password)
-        if user is None:
-            return JsonResponse({"ok": False, "error": "invalid_credentials"}, status=401)
+    # Try Django authentication
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return JsonResponse({"ok": False, "error": "invalid_credentials"}, status=401)
 
     # Login user (creates session)
     login(request, user)
