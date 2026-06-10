@@ -3068,19 +3068,34 @@
 
       /* ─────────────────── PHYSICS ─────────────────── */
       const G = 9.81;
+      /**
+       * Runs the Rayleigh-Plesset bubble dynamics simulation.
+       * Bolt: Optimized high-frequency loop by precomputing constants,
+       * reciprocals, and using Math.cbrt() instead of Math.pow(x, 1/3).
+       */
       function runPhysicsSimulation(inputs) {
         const { rho_slurry, Rinit, Pdegas, gamma, mu, VesselUsed, MixLiters } =
           inputs;
         let VD = VesselUsed === 50 ? 0.45 : VesselUsed === 100 ? 0.5 : 0.648;
         const t0 = performance.now();
         const vol_m3 = MixLiters * 0.001,
-          area = Math.PI * Math.pow(VD / 2, 2);
+          area = Math.PI * (VD * VD * 0.25);
         let h = vol_m3 / area;
-        const Vinit = (4 / 3) * Math.PI * Math.pow(Rinit, 3);
+
+        // BOLT: Precompute constants and reciprocals outside high-frequency loops
+        const four_thirds_pi = (4 / 3) * Math.PI;
+        const inv_four_thirds_pi = 1 / four_thirds_pi;
+        const two_gamma = 2 * gamma;
+        const inv_rho_slurry = 1 / rho_slurry;
+        const inv_mu = 1 / mu;
+        const two_ninths_G = (2 / 9) * G;
+        const inv_gas_const_temp = 1 / (287 * 293.15);
+
+        const Vinit = four_thirds_pi * (Rinit * Rinit * Rinit);
         let Pgravity = rho_slurry * G * h,
           Pinit = 101325 + Pgravity,
           Pfar = Pdegas + Pgravity;
-        const nu = mu / rho_slurry;
+        const nu = mu * inv_rho_slurry;
         let R = Rinit,
           R_dot = 0,
           V = Vinit,
@@ -3092,18 +3107,23 @@
           total_time = 0;
         const trajectory = [];
 
+        const C = Pinit * Vinit;
+
         function deriv(R_c, R_dot_c, Pfar_c) {
           if (R_c <= 1e-9) return [0, 0];
           const dRdt = R_dot_c;
+          const inv_R_c = 1 / R_c;
+          const inv_R_c2 = inv_R_c * inv_R_c;
+          // BOLT: Avoid Math.pow and reuse four_thirds_pi
           const num =
             Pfar_c * R_c -
-            (Pinit * Vinit) / ((4 / 3) * Math.PI * Math.pow(R_c, 2));
+            C / (four_thirds_pi * R_c * R_c);
           const dd =
-            -(1 / Math.pow(R_c, 2)) *
-            (1.5 * R_c * Math.pow(R_dot_c, 2) +
+            -inv_R_c2 *
+            (1.5 * R_c * R_dot_c * R_dot_c +
               4 * nu * R_dot_c +
-              (2 * gamma) / rho_slurry +
-              num / rho_slurry);
+              two_gamma * inv_rho_slurry +
+              num * inv_rho_slurry);
           return [dRdt, dd];
         }
         function step(R_c, R_dot_c, dt, Pfar_c) {
@@ -3133,21 +3153,21 @@
             R_dot = r[1];
           } else {
             time_step = 0.5;
-            const C = Pinit * Vinit;
             let Re = R;
             for (let k = 0; k < 20; k++) {
-              const Pg = Pfar + (2 * gamma) / Re;
+              const Pg = Pfar + two_gamma / Re;
               const Ve = C / Pg;
-              Re = Math.pow(Ve / ((4 / 3) * Math.PI), 1 / 3);
+              // BOLT: Use Math.cbrt() instead of Math.pow(x, 1/3)
+              Re = Math.cbrt(Ve * inv_four_thirds_pi);
             }
             R = Re;
             R_dot = 0;
           }
-          const Vn = (4 / 3) * Math.PI * Math.pow(R, 3);
+          const Vn = four_thirds_pi * (R * R * R);
           const Pn = (P * V) / Vn;
-          const rho_air = Pn / (287 * 293.15);
+          const rho_air = Pn * inv_gas_const_temp;
           const v =
-            ((2 / 9) * G * Math.pow(R, 2) * (rho_air - rho_slurry)) / mu;
+            (two_ninths_G * (R * R) * (rho_air - rho_slurry)) * inv_mu;
           h += v * time_step;
           Pgravity = rho_slurry * G * h;
           Pfar = Pdegas + Pgravity;
