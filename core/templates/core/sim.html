@@ -1972,24 +1972,27 @@
           </div>
           <form id="login-form" autocomplete="off">
             <div class="login-field">
-              <label>Username</label>
+              <label for="login-user">Username</label>
               <input
                 type="text"
                 class="login-input"
                 id="login-user"
+                name="username"
                 placeholder="your.name@ukbic.co.uk"
                 required
-                autocomplete="off"
+                autocomplete="username"
               />
             </div>
             <div class="login-field">
-              <label>Password</label>
+              <label for="login-pass">Password</label>
               <input
                 type="password"
                 class="login-input"
                 id="login-pass"
+                name="password"
                 placeholder="••••••••••"
                 required
+                autocomplete="current-password"
               />
             </div>
             <button type="submit" class="login-btn" id="login-submit">
@@ -2007,12 +2010,30 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <nav class="navbar" id="navbar">
+        <a class="nav-logo" id="nav-logo">
+          <div class="nav-logo-mark">UK</div>
+          <span><span>UK</span>BIC</span>
+        </a>
+        <div class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab" data-view="home">Research Hub</button>
+          <button class="nav-tab active" data-view="sim" aria-current="page">
+            De-Gas Simulation
+          </button>
+          <div class="nav-indicator" id="nav-indicator"></div>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="nav-user-label"></span>
+          <button class="nav-logout" id="nav-logout">Sign out</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
       <nav class="bottom-nav" id="bottom-nav">
         <a href="/hub/" class="bottom-nav-item">
           <span class="bottom-nav-label">Research</span>
         </a>
-        <a href="/sim/" class="bottom-nav-item active">
+        <a href="/sim/" class="bottom-nav-item active" aria-current="page">
           <span class="bottom-nav-label">Sim</span>
         </a>
         <a href="/results/" class="bottom-nav-item">
@@ -2522,7 +2543,7 @@
             <div class="sim-controls-head">Parameters</div>
             <div class="param-lock-wrap" id="param-lock-wrap">
               <div class="param-lock-dim show" id="param-lock-dim">
-                <div class="param-lock-icon">🔒</div>
+                <div class="param-lock-icon" aria-hidden="true">🔒</div>
                 <div class="param-lock-title">Simulation locked</div>
                 <div class="param-lock-sub">Unlock with your subscription/payment to run the simulation.</div>
                 <button class="param-lock-cta" type="button" onclick="openPaymentModalFromLock()">Unlock</button>
@@ -2594,7 +2615,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
+              <label class="param-label" for="p-vessel">Vessel Size</label>
               <select class="param-select" id="p-vessel">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
@@ -2602,7 +2623,7 @@
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2616,7 +2637,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2630,7 +2651,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2645,7 +2666,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2659,7 +2680,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2673,7 +2694,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2689,14 +2710,14 @@
             </div>
             <div style="position: relative;">
               <button class="run-btn" id="run-btn" onclick="runSimulation()">
-                <span class="btn-label">▶ Run Simulation</span>
+                <span class="btn-label"><span aria-hidden="true">▶</span> Run Simulation</span>
                 <span class="spinner"></span>
               </button>
               
               <!-- Transparent Lock Overlay -->
               <div id="sim-lock-overlay" class="sim-lock-overlay hidden">
                 <div class="lock-content">
-                  <div class="lock-icon">🔒</div>
+                  <div class="lock-icon" aria-hidden="true">🔒</div>
                   <div class="lock-title">Simulation Locked</div>
                   <div class="lock-description">
                     Upgrade your subscription to access simulation features
@@ -2712,7 +2733,7 @@
           <div class="sim-results">
             <div id="sim-output">
               <div class="sim-empty">
-                <div class="sim-empty-icon">⚗</div>
+                <div class="sim-empty-icon" aria-hidden="true">⚗</div>
                 <p>
                   Set parameters and click Run to start the Rayleigh-Plesset
                   simulation.
@@ -2785,18 +2806,20 @@
 
         <form id="payment-form">
           <div class="payment-form-group">
-            <label class="payment-form-label">Cardholder Name</label>
+            <label class="payment-form-label" for="card-name">Cardholder Name</label>
             <input
               type="text"
               class="payment-form-input"
               id="card-name"
+              name="cardname"
               placeholder="Name on card"
               required
+              autocomplete="cc-name"
             />
           </div>
 
           <div class="payment-form-group">
-            <label class="payment-form-label">Card Details</label>
+            <label class="payment-form-label" for="card-element">Card Details</label>
             <div id="card-element" class="stripe-element">
               <!-- Stripe Card Element will be mounted here -->
             </div>
@@ -2914,7 +2937,12 @@
         );
         document
           .querySelectorAll('.nav-tab')
-          .forEach((t) => t.classList.toggle('active', t.dataset.view === id));
+          .forEach((t) => {
+            const isActive = t.dataset.view === id;
+            t.classList.toggle('active', isActive);
+            if (isActive) t.setAttribute('aria-current', 'page');
+            else t.removeAttribute('aria-current');
+          });
         setTimeout(updateIndicator, 50);
       }
 
