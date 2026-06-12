@@ -12,12 +12,12 @@
   <h2 class="card-title">👤 Profile Information</h2>
   <div class="card-content">
     <div class="form-group">
-      <label class="form-label">Username</label>
-      <input type="text" class="form-input" value="{{ user.username|default:"Guest" }}" readonly>
+      <label class="form-label" for="username">Username</label>
+      <input type="text" id="username" class="form-input" value="{{ user.username|default:"Guest" }}" readonly>
     </div>
     <div class="form-group">
-      <label class="form-label">Email</label>
-      <input type="email" class="form-input" placeholder="your.email@example.com">
+      <label class="form-label" for="email">Email</label>
+      <input type="email" id="email" class="form-input" placeholder="your.email@example.com" autocomplete="email">
     </div>
     <div style="margin-top: 16px;">
       <button class="btn btn-primary">Save Changes</button>
@@ -81,16 +81,16 @@
   <h2 class="card-title">🔒 Security</h2>
   <div class="card-content">
     <div class="form-group">
-      <label class="form-label">Current Password</label>
-      <input type="password" class="form-input" placeholder="••••••••">
+      <label class="form-label" for="current-password">Current Password</label>
+      <input type="password" id="current-password" class="form-input" placeholder="••••••••" autocomplete="current-password">
     </div>
     <div class="form-group">
-      <label class="form-label">New Password</label>
-      <input type="password" class="form-input" placeholder="••••••••">
+      <label class="form-label" for="new-password">New Password</label>
+      <input type="password" id="new-password" class="form-input" placeholder="••••••••" autocomplete="new-password">
     </div>
     <div class="form-group">
-      <label class="form-label">Confirm New Password</label>
-      <input type="password" class="form-input" placeholder="••••••••">
+      <label class="form-label" for="confirm-password">Confirm New Password</label>
+      <input type="password" id="confirm-password" class="form-input" placeholder="••••••••" autocomplete="new-password">
     </div>
     <div style="margin-top: 16px;">
       <button class="btn btn-secondary">Update Password</button>

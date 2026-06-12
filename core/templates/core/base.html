@@ -297,16 +297,16 @@
     </div>
 
     <nav class="bottom-nav">
-      <a href="/hub/" class="bottom-nav-item {% if request.path == '/hub/' or request.path == '/' %}active{% endif %}">
+      <a href="/hub/" class="bottom-nav-item {% if request.path == '/hub/' or request.path == '/' %}active{% endif %}" {% if request.path == '/hub/' or request.path == '/' %}aria-current="page"{% endif %}>
         <span class="bottom-nav-label">Research</span>
       </a>
-      <a href="/sim/" class="bottom-nav-item {% if request.path == '/sim/' %}active{% endif %}">
+      <a href="/sim/" class="bottom-nav-item {% if request.path == '/sim/' %}active{% endif %}" {% if request.path == '/sim/' %}aria-current="page"{% endif %}>
         <span class="bottom-nav-label">Sim</span>
       </a>
-      <a href="/results/" class="bottom-nav-item {% if request.path == '/results/' %}active{% endif %}">
+      <a href="/results/" class="bottom-nav-item {% if request.path == '/results/' %}active{% endif %}" {% if request.path == '/results/' %}aria-current="page"{% endif %}>
         <span class="bottom-nav-label">Compare Results</span>
       </a>
-      <a href="/account/" class="bottom-nav-item {% if request.path == '/account/' %}active{% endif %}">
+      <a href="/account/" class="bottom-nav-item {% if request.path == '/account/' %}active{% endif %}" {% if request.path == '/account/' %}aria-current="page"{% endif %}>
         <span class="bottom-nav-label">Account</span>
       </a>
     </nav>
