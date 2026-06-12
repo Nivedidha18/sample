@@ -1,0 +1,4 @@
+## 2025-05-22 - [Insecure Direct Object Reference (IDOR) in Payment Endpoints]
+**Vulnerability:** Sensitive state-changing endpoints (like `payment_submit_dummy` and `confirm_payment`) were using a user-provided `username` field in the request payload to identify which user's profile to update, rather than relying on the authenticated `request.user`. This allowed any authenticated user to upgrade the subscription plan of any other user.
+**Learning:** Even when authentication is present, relying on client-provided identifiers for state-changing operations creates IDOR vulnerabilities. `request.user` should always be the source of truth in Django views.
+**Prevention:** Always use `@login_required` on sensitive endpoints and prioritize `request.user` over any client-provided identifiers. Perform automated security testing specifically for IDOR patterns by attempting to modify other users' data.
