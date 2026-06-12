@@ -2007,6 +2007,24 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <nav class="navbar" id="navbar">
+        <a class="nav-logo" id="nav-logo">
+          <div class="nav-logo-mark">UK</div>
+          <span><span>UK</span>BIC</span>
+        </a>
+        <div class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab" data-view="home">Research Hub</button>
+          <button class="nav-tab active" data-view="sim">
+            De-Gas Simulation
+          </button>
+          <div class="nav-indicator" id="nav-indicator"></div>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="nav-user-label"></span>
+          <button class="nav-logout" id="nav-logout">Sign out</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
       <nav class="bottom-nav" id="bottom-nav">
         <a href="/hub/" class="bottom-nav-item">
@@ -3286,19 +3304,29 @@
 
       /* ─────────────────── PHYSICS ─────────────────── */
       const G = 9.81;
+      const FOUR_THIRDS_PI = (4 / 3) * Math.PI;
+      const INV_FOUR_THIRDS_PI = 1 / FOUR_THIRDS_PI;
+      const TWO_NINTHS_G = (2 / 9) * G;
+
       function runPhysicsSimulation(inputs) {
         const { rho_slurry, Rinit, Pdegas, gamma, mu, VesselUsed, MixLiters } =
           inputs;
         let VD = VesselUsed === 50 ? 0.45 : VesselUsed === 100 ? 0.5 : 0.648;
         const t0 = performance.now();
         const vol_m3 = MixLiters * 0.001,
-          area = Math.PI * Math.pow(VD / 2, 2);
+          area = Math.PI * (VD * VD) * 0.25;
         let h = vol_m3 / area;
-        const Vinit = (4 / 3) * Math.PI * Math.pow(Rinit, 3);
+        const Vinit = FOUR_THIRDS_PI * (Rinit * Rinit * Rinit);
         let Pgravity = rho_slurry * G * h,
           Pinit = 101325 + Pgravity,
           Pfar = Pdegas + Pgravity;
         const nu = mu / rho_slurry;
+        const inv_rho_slurry = 1 / rho_slurry;
+        const inv_mu = 1 / mu;
+        const C = Pinit * Vinit;
+        const two_gamma = 2 * gamma;
+        const rho_air_const = 1 / (287 * 293.15);
+
         let R = Rinit,
           R_dot = 0,
           V = Vinit,
@@ -3313,33 +3341,36 @@
         function deriv(R_c, R_dot_c, Pfar_c) {
           if (R_c <= 1e-9) return [0, 0];
           const dRdt = R_dot_c;
+          const inv_R_c2 = 1 / (R_c * R_c);
           const num =
             Pfar_c * R_c -
-            (Pinit * Vinit) / ((4 / 3) * Math.PI * Math.pow(R_c, 2));
+            C * inv_R_c2;
           const dd =
-            -(1 / Math.pow(R_c, 2)) *
-            (1.5 * R_c * Math.pow(R_dot_c, 2) +
+            -inv_R_c2 *
+            (1.5 * R_c * R_dot_c * R_dot_c +
               4 * nu * R_dot_c +
-              (2 * gamma) / rho_slurry +
-              num / rho_slurry);
+              two_gamma * inv_rho_slurry +
+              num * inv_rho_slurry);
           return [dRdt, dd];
         }
         function step(R_c, R_dot_c, dt, Pfar_c) {
+          const dt05 = 0.5 * dt;
           const k1 = deriv(R_c, R_dot_c, Pfar_c);
           const k2 = deriv(
-            R_c + 0.5 * dt * k1[0],
-            R_dot_c + 0.5 * dt * k1[1],
+            R_c + dt05 * k1[0],
+            R_dot_c + dt05 * k1[1],
             Pfar_c
           );
           const k3 = deriv(
-            R_c + 0.5 * dt * k2[0],
-            R_dot_c + 0.5 * dt * k2[1],
+            R_c + dt05 * k2[0],
+            R_dot_c + dt05 * k2[1],
             Pfar_c
           );
           const k4 = deriv(R_c + dt * k3[0], R_dot_c + dt * k3[1], Pfar_c);
-          const nR = R_c + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          const dt_sixth = dt / 6;
+          const nR = R_c + dt_sixth * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
           const nRd =
-            R_dot_c + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+            R_dot_c + dt_sixth * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
           return nR < 1e-9 ? [1e-9, 0] : [nR, nRd];
         }
         for (let i = 0; i < N; i++) {
@@ -3351,21 +3382,20 @@
             R_dot = r[1];
           } else {
             time_step = 0.5;
-            const C = Pinit * Vinit;
             let Re = R;
             for (let k = 0; k < 20; k++) {
-              const Pg = Pfar + (2 * gamma) / Re;
+              const Pg = Pfar + two_gamma / Re;
               const Ve = C / Pg;
-              Re = Math.pow(Ve / ((4 / 3) * Math.PI), 1 / 3);
+              Re = Math.cbrt(Ve * INV_FOUR_THIRDS_PI);
             }
             R = Re;
             R_dot = 0;
           }
-          const Vn = (4 / 3) * Math.PI * Math.pow(R, 3);
+          const Vn = FOUR_THIRDS_PI * (R * R * R);
           const Pn = (P * V) / Vn;
-          const rho_air = Pn / (287 * 293.15);
+          const rho_air = Pn * rho_air_const;
           const v =
-            ((2 / 9) * G * Math.pow(R, 2) * (rho_air - rho_slurry)) / mu;
+            TWO_NINTHS_G * (R * R) * (rho_air - rho_slurry) * inv_mu;
           h += v * time_step;
           Pgravity = rho_slurry * G * h;
           Pfar = Pdegas + Pgravity;
