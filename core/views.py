@@ -61,6 +61,7 @@ def account_page(request: HttpRequest):
 
 
 
+@login_required
 @require_GET
 def sim_access(request: HttpRequest):
     """Return whether current user is allowed to run the simulation.
@@ -70,27 +71,8 @@ def sim_access(request: HttpRequest):
 
     Response: { allowed: bool, plan: 'standard'|'professional'|'enterprise', stripe_public_key: str }
     """
-    # Get username from session storage (frontend login)
-    username = request.session.get('ukbic_user')
-    
-    if not username and request.user.is_authenticated:
-        username = request.user.username
-    
-    if not username:
-        return JsonResponse({
-            "allowed": False, 
-            "plan": None,
-            "stripe_public_key": settings.STRIPE_PUBLISHABLE_KEY
-        })
-    
-    # Get or create user and profile
-    from django.contrib.auth import get_user_model
-    UserModel = get_user_model()
-    user, created = UserModel.objects.get_or_create(username=username)
-    
-    if created:
-        # Save to session for future requests
-        request.session['ukbic_user'] = username
+    # Use request.user directly for security (IDOR prevention)
+    user = request.user
     
     profile, _ = UserProfile.objects.get_or_create(user=user)
 
@@ -149,6 +131,7 @@ def create_payment_intent(request: HttpRequest):
 
 
 @csrf_exempt
+@login_required
 @require_POST
 def confirm_payment(request: HttpRequest):
     """Confirm payment and unlock simulation access."""
@@ -162,9 +145,8 @@ def confirm_payment(request: HttpRequest):
     
     payment_intent_id = payload.get("payment_intent_id")
     plan = payload.get("plan")
-    username = payload.get("username")
     
-    if not payment_intent_id or not plan or not username:
+    if not payment_intent_id or not plan:
         return JsonResponse({"error": "Missing required fields"}, status=400)
     
     try:
@@ -178,10 +160,8 @@ def confirm_payment(request: HttpRequest):
                 "status": payment_intent.status
             }, status=400)
         
-        # Get or create user
-        from django.contrib.auth import get_user_model
-        UserModel = get_user_model()
-        user, _ = UserModel.objects.get_or_create(username=username)
+        # Use request.user directly for security (IDOR prevention)
+        user = request.user
         
         # Update user's plan
         profile, _ = UserProfile.objects.get_or_create(user=user)
@@ -191,7 +171,7 @@ def confirm_payment(request: HttpRequest):
         # Set session flags
         request.session["degass_unlocked"] = True
         request.session["degass_plan"] = plan
-        request.session["ukbic_user"] = username
+        request.session["ukbic_user"] = user.username
         
         return JsonResponse({
             "ok": True, 
@@ -206,6 +186,7 @@ def confirm_payment(request: HttpRequest):
 
 
 @csrf_exempt
+@login_required
 @require_POST
 def payment_submit_dummy(request: HttpRequest):
     """Dummy payment endpoint (fallback for testing without Stripe).
@@ -222,14 +203,7 @@ def payment_submit_dummy(request: HttpRequest):
         payload = {}
 
     plan = payload.get("plan", UserProfile.PLAN_STANDARD)
-    username = payload.get("username")
     
-    if not username:
-        return JsonResponse(
-            {"ok": False, "error": "not_authenticated"},
-            status=401,
-        )
-
     if plan not in {
         UserProfile.PLAN_STANDARD,
         UserProfile.PLAN_PROFESSIONAL,
@@ -237,9 +211,8 @@ def payment_submit_dummy(request: HttpRequest):
     }:
         plan = UserProfile.PLAN_STANDARD
 
-    from django.contrib.auth import get_user_model
-    UserModel = get_user_model()
-    user, _ = UserModel.objects.get_or_create(username=username)
+    # Use request.user directly for security (IDOR prevention)
+    user = request.user
     
     profile, _ = UserProfile.objects.get_or_create(user=user)
     profile.plan = plan
@@ -248,7 +221,7 @@ def payment_submit_dummy(request: HttpRequest):
     # Unlock flag
     request.session["degass_unlocked"] = True
     request.session["degass_plan"] = plan
-    request.session["ukbic_user"] = username
+    request.session["ukbic_user"] = user.username
     
     return JsonResponse({"ok": True, "plan": plan})
 
@@ -287,21 +260,10 @@ def auth_login(request: HttpRequest):
     if not username or not password:
         return JsonResponse({"ok": False, "error": "missing_credentials"}, status=400)
 
-    # For testing, allow embedded credentials directly
-    # In production, you'd want to use Django authentication only
-    test_creds = {"admin": "admin", "helen": "walker", "andrew": "robinson"}
-    if username in test_creds and test_creds[username] == password:
-        from django.contrib.auth import get_user_model
-        UserModel = get_user_model()
-        user, created = UserModel.objects.get_or_create(username=username)
-        if created or not user.check_password(password):
-            user.set_password(password)
-            user.save()
-    else:
-        # Try Django authentication for other users
-        user = authenticate(request, username=username, password=password)
-        if user is None:
-            return JsonResponse({"ok": False, "error": "invalid_credentials"}, status=401)
+    # Try Django authentication
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return JsonResponse({"ok": False, "error": "invalid_credentials"}, status=401)
 
     # Login user (creates session)
     login(request, user)
