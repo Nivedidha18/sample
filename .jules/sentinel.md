@@ -1,0 +1,6 @@
+## 2025-05-14 - [Insecure Direct Object Reference (IDOR) and Hardcoded Credentials]
+**Vulnerability:** Multiple state-changing endpoints (`confirm_payment`, `payment_submit_dummy`) and information-revealing endpoints (`sim_access`) were using a user-provided `username` field from the request payload or session to identify the user, rather than relying on the authenticated `request.user`. Additionally, hardcoded administrative credentials were present in both the backend (`auth_login` view) and the frontend (`sim.html`).
+
+**Learning:** The application was initially built with "standalone" frontend compatibility in mind, leading to a pattern where user identity was tracked via a session variable `ukbic_user` and passed in JSON payloads. This bypasses Django's built-in authentication security. Hardcoded credentials were likely left as "tester instructions" convenience that never got removed.
+
+**Prevention:** Always prioritize `request.user` for any operation involving user data or account state. Use `@login_required` on all endpoints that shouldn't be public. Avoid passing identifiers like `username` or `user_id` in the client-side payload when they can be determined securely from the server-side session. Regularly audit views for use of client-provided identifiers in database lookups.

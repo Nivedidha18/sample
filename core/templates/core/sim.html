@@ -2835,13 +2835,11 @@
       // (Django context intentionally not exposed; access is checked via /api/sim/access/.)
 
 
-      /* ─────────────────── CREDENTIALS ─────────────────── */
-      const CREDS = { admin: 'admin', helen: 'walker', andrew: 'robinson' };
+      /* ─────────────────── SESSION ─────────────────── */
       let loggedInUser = '';
       let simChart1 = null,
         simChart2 = null;
 
-      /* ─────────────────── SESSION ─────────────────── */
       (function () {
         const saved = sessionStorage.getItem('ukbic_user');
           if (saved) {
