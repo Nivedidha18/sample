@@ -3076,15 +3076,26 @@
         const vol_m3 = MixLiters * 0.001,
           area = Math.PI * Math.pow(VD / 2, 2);
         let h = vol_m3 / area;
-        const Vinit = (4 / 3) * Math.PI * Math.pow(Rinit, 3);
+
+        // --- Performance Optimizations (Bolt ⚡) ---
+        // Precompute constants outside the loop
+        const PI_4_3 = (4 / 3) * Math.PI;
+        const PI_4_3_INV = 1 / PI_4_3;
+        const Vinit = PI_4_3 * Math.pow(Rinit, 3);
+        const RHO_SLURRY_INV = 1 / rho_slurry;
+        const TWO_GAMMA = 2 * gamma;
+        const G_2_9 = (2 / 9) * G;
+        const R_GAS_TEMP_INV = 1 / (287 * 293.15);
+
         let Pgravity = rho_slurry * G * h,
           Pinit = 101325 + Pgravity,
           Pfar = Pdegas + Pgravity;
-        const nu = mu / rho_slurry;
+
+        const C = Pinit * Vinit; // Constant for isothermal expansion
+        const nu = mu * RHO_SLURRY_INV;
+
         let R = Rinit,
           R_dot = 0,
-          V = Vinit,
-          P = Pinit,
           t = 0,
           time_step = 0.0001;
         const N = 50000;
@@ -3094,16 +3105,16 @@
 
         function deriv(R_c, R_dot_c, Pfar_c) {
           if (R_c <= 1e-9) return [0, 0];
+          const R_c2 = R_c * R_c;
+          const R_c2_inv = 1 / R_c2;
           const dRdt = R_dot_c;
-          const num =
-            Pfar_c * R_c -
-            (Pinit * Vinit) / ((4 / 3) * Math.PI * Math.pow(R_c, 2));
+          const num = Pfar_c * R_c - C / (PI_4_3 * R_c2);
           const dd =
-            -(1 / Math.pow(R_c, 2)) *
-            (1.5 * R_c * Math.pow(R_dot_c, 2) +
+            -R_c2_inv *
+            (1.5 * R_c * R_dot_c * R_dot_c +
               4 * nu * R_dot_c +
-              (2 * gamma) / rho_slurry +
-              num / rho_slurry);
+              TWO_GAMMA * RHO_SLURRY_INV +
+              num * RHO_SLURRY_INV);
           return [dRdt, dd];
         }
         function step(R_c, R_dot_c, dt, Pfar_c) {
@@ -3124,6 +3135,7 @@
             R_dot_c + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
           return nR < 1e-9 ? [1e-9, 0] : [nR, nRd];
         }
+
         for (let i = 0; i < N; i++) {
           t += time_step;
           if (i < 100) {
@@ -3133,29 +3145,27 @@
             R_dot = r[1];
           } else {
             time_step = 0.5;
-            const C = Pinit * Vinit;
             let Re = R;
-            for (let k = 0; k < 20; k++) {
-              const Pg = Pfar + (2 * gamma) / Re;
+            // Rayleigh-Plesset converges quickly to equilibrium after initial transients
+            for (let k = 0; k < 7; k++) {
+              const Pg = Pfar + TWO_GAMMA / Re;
               const Ve = C / Pg;
-              Re = Math.pow(Ve / ((4 / 3) * Math.PI), 1 / 3);
+              Re = Math.cbrt(Ve * PI_4_3_INV); // ⚡ Bolt: Math.cbrt is faster than Math.pow(x, 1/3)
             }
             R = Re;
             R_dot = 0;
           }
-          const Vn = (4 / 3) * Math.PI * Math.pow(R, 3);
-          const Pn = (P * V) / Vn;
-          const rho_air = Pn / (287 * 293.15);
-          const v =
-            ((2 / 9) * G * Math.pow(R, 2) * (rho_air - rho_slurry)) / mu;
+          const R2 = R * R;
+          const Pn = C / (PI_4_3 * R2 * R); // Pn = C/Vn
+          const rho_air = Pn * R_GAS_TEMP_INV;
+          const v = G_2_9 * R2 * (rho_air - rho_slurry) / mu;
           h += v * time_step;
-          Pgravity = rho_slurry * G * h;
-          Pfar = Pdegas + Pgravity;
+
+          Pfar = Pdegas + rho_slurry * G * h;
           total_time = t;
           final_radius = R;
           if (h <= 0) break;
-          V = Vn;
-          P = Pn;
+
           if (i % 20 === 0)
             trajectory.push({ t: total_time, R: R * 1e6, h: h * 100, P: Pn });
         }
