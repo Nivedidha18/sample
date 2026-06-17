@@ -2007,6 +2007,25 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <!-- Top Navbar -->
+      <nav class="navbar" id="navbar">
+        <div class="nav-logo" id="nav-logo">
+          <div class="nav-logo-mark">UK</div>
+          <span>UKBIC</span> Research
+        </div>
+        <div class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab active" data-view="sim">Simulation</button>
+          <button class="nav-tab" data-view="home">About UKBIC</button>
+          <div class="nav-indicator" id="nav-indicator"></div>
+        </div>
+        <div class="nav-right">
+          <div class="nav-user" id="nav-user-label">
+            {% if user.is_authenticated %}{{ user.username }}@ukbic.co.uk{% endif %}
+          </div>
+          <button class="nav-logout" id="nav-logout">Logout</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
       <nav class="bottom-nav" id="bottom-nav">
         <a href="/hub/" class="bottom-nav-item">
@@ -3519,7 +3538,6 @@
 
         const dummyPayload = {
           plan: chosenPlan,
-          username: loggedInUser,
         };
 
         const submit = await fetch('/payment/submit-dummy/', {
@@ -3607,7 +3625,6 @@
                 body: JSON.stringify({
                   payment_intent_id: paymentIntent.id,
                   plan: currentPaymentPlan,
-                  username: loggedInUser,
                 }),
               });
 
