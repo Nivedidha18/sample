@@ -1967,12 +1967,12 @@
         <div class="login-right">
           <h3>Sign in</h3>
           <p>Access is restricted to UKBIC staff and authorised partners.</p>
-          <div class="login-error" id="login-error">
+          <div class="login-error" id="login-error" role="alert">
             Incorrect username or password. Please try again.
           </div>
           <form id="login-form" autocomplete="off">
             <div class="login-field">
-              <label>Username</label>
+              <label for="login-user">Username</label>
               <input
                 type="text"
                 class="login-input"
@@ -1983,7 +1983,7 @@
               />
             </div>
             <div class="login-field">
-              <label>Password</label>
+              <label for="login-pass">Password</label>
               <input
                 type="password"
                 class="login-input"
@@ -2007,6 +2007,24 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <nav class="navbar" id="navbar">
+        <a class="nav-logo" id="nav-logo" href="javascript:void(0)" role="button" aria-label="UKBIC Home">
+          <div class="nav-logo-mark" aria-hidden="true">UK</div>
+          <span><span>UK</span>BIC</span>
+        </a>
+        <div class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab" data-view="home">Research Hub</button>
+          <button class="nav-tab active" data-view="sim">
+            De-Gas Simulation
+          </button>
+          <div class="nav-indicator" id="nav-indicator"></div>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="nav-user-label"></span>
+          <button class="nav-logout" id="nav-logout">Sign out</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
       <nav class="bottom-nav" id="bottom-nav">
         <a href="/hub/" class="bottom-nav-item">
@@ -2522,7 +2540,7 @@
             <div class="sim-controls-head">Parameters</div>
             <div class="param-lock-wrap" id="param-lock-wrap">
               <div class="param-lock-dim show" id="param-lock-dim">
-                <div class="param-lock-icon">🔒</div>
+                <div class="param-lock-icon" aria-hidden="true">🔒</div>
                 <div class="param-lock-title">Simulation locked</div>
                 <div class="param-lock-sub">Unlock with your subscription/payment to run the simulation.</div>
                 <button class="param-lock-cta" type="button" onclick="openPaymentModalFromLock()">Unlock</button>
@@ -2594,7 +2612,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
+              <label class="param-label" for="p-vessel">Vessel Size</label>
               <select class="param-select" id="p-vessel">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
@@ -2602,7 +2620,7 @@
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2616,7 +2634,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2630,7 +2648,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2645,7 +2663,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2659,7 +2677,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2673,7 +2691,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2696,7 +2714,7 @@
               <!-- Transparent Lock Overlay -->
               <div id="sim-lock-overlay" class="sim-lock-overlay hidden">
                 <div class="lock-content">
-                  <div class="lock-icon">🔒</div>
+                  <div class="lock-icon" aria-hidden="true">🔒</div>
                   <div class="lock-title">Simulation Locked</div>
                   <div class="lock-description">
                     Upgrade your subscription to access simulation features
@@ -2710,9 +2728,9 @@
           </div>
 
           <div class="sim-results">
-            <div id="sim-output">
+            <div id="sim-output" aria-live="polite">
               <div class="sim-empty">
-                <div class="sim-empty-icon">⚗</div>
+                <div class="sim-empty-icon" aria-hidden="true">⚗</div>
                 <p>
                   Set parameters and click Run to start the Rayleigh-Plesset
                   simulation.
@@ -2785,7 +2803,7 @@
 
         <form id="payment-form">
           <div class="payment-form-group">
-            <label class="payment-form-label">Cardholder Name</label>
+            <label class="payment-form-label" for="card-name">Cardholder Name</label>
             <input
               type="text"
               class="payment-form-input"
