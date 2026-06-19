@@ -65,37 +65,21 @@ def account_page(request: HttpRequest):
 def sim_access(request: HttpRequest):
     """Return whether current user is allowed to run the simulation.
 
-    Authentication: we use Django auth session (after frontend login).
-    If user has no UserProfile yet, default plan is created on the fly.
-
     Response: { allowed: bool, plan: 'standard'|'professional'|'enterprise', stripe_public_key: str }
     """
-    # Get username from session storage (frontend login)
-    username = request.session.get('ukbic_user')
-    
-    if not username and request.user.is_authenticated:
-        username = request.user.username
-    
-    if not username:
+    if not request.user.is_authenticated:
         return JsonResponse({
             "allowed": False, 
             "plan": None,
             "stripe_public_key": settings.STRIPE_PUBLISHABLE_KEY
-        })
-    
-    # Get or create user and profile
-    from django.contrib.auth import get_user_model
-    UserModel = get_user_model()
-    user, created = UserModel.objects.get_or_create(username=username)
-    
-    if created:
-        # Save to session for future requests
-        request.session['ukbic_user'] = username
-    
+        }, status=401)
+
+    # SECURITY: Always use request.user, NEVER trust session 'ukbic_user' for auth decisions
+    user = request.user
     profile, _ = UserProfile.objects.get_or_create(user=user)
 
-    # Simple rule for now: all plans can access; later you can restrict.
-    allowed = True  # Temporarily allow all access for testing
+    # Simple rule for now: all authenticated users can access
+    allowed = True
     
     return JsonResponse({
         "allowed": allowed, 
@@ -152,6 +136,9 @@ def create_payment_intent(request: HttpRequest):
 @require_POST
 def confirm_payment(request: HttpRequest):
     """Confirm payment and unlock simulation access."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required"}, status=401)
+
     if not stripe_available:
         return JsonResponse({"error": "Stripe not available"}, status=503)
     
@@ -162,9 +149,8 @@ def confirm_payment(request: HttpRequest):
     
     payment_intent_id = payload.get("payment_intent_id")
     plan = payload.get("plan")
-    username = payload.get("username")
     
-    if not payment_intent_id or not plan or not username:
+    if not payment_intent_id or not plan:
         return JsonResponse({"error": "Missing required fields"}, status=400)
     
     try:
@@ -178,10 +164,8 @@ def confirm_payment(request: HttpRequest):
                 "status": payment_intent.status
             }, status=400)
         
-        # Get or create user
-        from django.contrib.auth import get_user_model
-        UserModel = get_user_model()
-        user, _ = UserModel.objects.get_or_create(username=username)
+        # SECURITY: Use request.user, NEVER trust a 'username' from client payload
+        user = request.user
         
         # Update user's plan
         profile, _ = UserProfile.objects.get_or_create(user=user)
@@ -191,7 +175,6 @@ def confirm_payment(request: HttpRequest):
         # Set session flags
         request.session["degass_unlocked"] = True
         request.session["degass_plan"] = plan
-        request.session["ukbic_user"] = username
         
         return JsonResponse({
             "ok": True, 
@@ -216,19 +199,18 @@ def payment_submit_dummy(request: HttpRequest):
 
     Creates/updates the user's plan and marks unlock.
     """
+    if not request.user.is_authenticated:
+        return JsonResponse({"ok": False, "error": "not_authenticated"}, status=401)
+
     try:
         payload = json.loads(request.body.decode("utf-8") or "{}")
     except json.JSONDecodeError:
         payload = {}
 
     plan = payload.get("plan", UserProfile.PLAN_STANDARD)
-    username = payload.get("username")
     
-    if not username:
-        return JsonResponse(
-            {"ok": False, "error": "not_authenticated"},
-            status=401,
-        )
+    # SECURITY: Use request.user, NEVER trust a 'username' from client payload
+    user = request.user
 
     if plan not in {
         UserProfile.PLAN_STANDARD,
@@ -237,10 +219,6 @@ def payment_submit_dummy(request: HttpRequest):
     }:
         plan = UserProfile.PLAN_STANDARD
 
-    from django.contrib.auth import get_user_model
-    UserModel = get_user_model()
-    user, _ = UserModel.objects.get_or_create(username=username)
-    
     profile, _ = UserProfile.objects.get_or_create(user=user)
     profile.plan = plan
     profile.save(update_fields=["plan"])
@@ -248,7 +226,6 @@ def payment_submit_dummy(request: HttpRequest):
     # Unlock flag
     request.session["degass_unlocked"] = True
     request.session["degass_plan"] = plan
-    request.session["ukbic_user"] = username
     
     return JsonResponse({"ok": True, "plan": plan})
 
