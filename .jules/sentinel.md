@@ -1,0 +1,4 @@
+## 2025-05-15 - Insecure Direct Object Reference (IDOR) in Payment and Access Views
+**Vulnerability:** IDOR and Authentication Bypass via client-provided username.
+**Learning:** Several API endpoints (`sim_access`, `confirm_payment`, `payment_submit_dummy`) were using a `username` field from the request payload or a custom session variable (`ukbic_user`) to identify and modify user data, rather than relying on the authenticated `request.user` provided by Django's auth system. This allowed unauthenticated users to spoof identities and authenticated users to modify other people's plans.
+**Prevention:** Always use `request.user` to identify the current user in Django views. Ensure sensitive endpoints are protected by authentication checks and return appropriate status codes (e.g., 401 Unauthorized) for unauthenticated requests. Avoid using client-provided identifiers for operations that should be scoped to the current user.
