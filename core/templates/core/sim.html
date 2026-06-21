@@ -3291,18 +3291,25 @@
           inputs;
         let VD = VesselUsed === 50 ? 0.45 : VesselUsed === 100 ? 0.5 : 0.648;
         const t0 = performance.now();
-        const vol_m3 = MixLiters * 0.001,
-          area = Math.PI * Math.pow(VD / 2, 2);
+        const vol_m3 = MixLiters * 0.001;
+        const area = (Math.PI * VD * VD) / 4;
         let h = vol_m3 / area;
-        const Vinit = (4 / 3) * Math.PI * Math.pow(Rinit, 3);
-        let Pgravity = rho_slurry * G * h,
-          Pinit = 101325 + Pgravity,
-          Pfar = Pdegas + Pgravity;
+
+        // Constants optimization: hoist to avoid re-calculating in loop
+        const FOUR_THIRDS_PI = (4 / 3) * Math.PI;
+        const INV_FOUR_THIRDS_PI = 1 / FOUR_THIRDS_PI;
+        const Vinit = FOUR_THIRDS_PI * Rinit * Rinit * Rinit;
+        const Pinit = 101325 + rho_slurry * G * h;
+        const PV_init = Pinit * Vinit;
+        const C_INV_43PI = PV_init * INV_FOUR_THIRDS_PI;
+        const TWO_GAMMA = 2 * gamma;
+        const RHO_AIR_CONST = 1 / (287 * 293.15);
+        const V_CONST = ((2 / 9) * G) / mu;
+
+        let Pfar = Pdegas + rho_slurry * G * h;
         const nu = mu / rho_slurry;
         let R = Rinit,
           R_dot = 0,
-          V = Vinit,
-          P = Pinit,
           t = 0,
           time_step = 0.0001;
         const N = 50000;
@@ -3312,18 +3319,18 @@
 
         function deriv(R_c, R_dot_c, Pfar_c) {
           if (R_c <= 1e-9) return [0, 0];
+          const R_c2 = R_c * R_c;
           const dRdt = R_dot_c;
-          const num =
-            Pfar_c * R_c -
-            (Pinit * Vinit) / ((4 / 3) * Math.PI * Math.pow(R_c, 2));
+          const num = Pfar_c * R_c - PV_init / (FOUR_THIRDS_PI * R_c2);
           const dd =
-            -(1 / Math.pow(R_c, 2)) *
-            (1.5 * R_c * Math.pow(R_dot_c, 2) +
+            -(1 / R_c2) *
+            (1.5 * R_c * R_dot_c * R_dot_c +
               4 * nu * R_dot_c +
-              (2 * gamma) / rho_slurry +
+              TWO_GAMMA / rho_slurry +
               num / rho_slurry);
           return [dRdt, dd];
         }
+
         function step(R_c, R_dot_c, dt, Pfar_c) {
           const k1 = deriv(R_c, R_dot_c, Pfar_c);
           const k2 = deriv(
@@ -3342,6 +3349,7 @@
             R_dot_c + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
           return nR < 1e-9 ? [1e-9, 0] : [nR, nRd];
         }
+
         for (let i = 0; i < N; i++) {
           t += time_step;
           if (i < 100) {
@@ -3351,29 +3359,32 @@
             R_dot = r[1];
           } else {
             time_step = 0.5;
-            const C = Pinit * Vinit;
             let Re = R;
-            for (let k = 0; k < 20; k++) {
-              const Pg = Pfar + (2 * gamma) / Re;
-              const Ve = C / Pg;
-              Re = Math.pow(Ve / ((4 / 3) * Math.PI), 1 / 3);
+            // Optimized: use Math.cbrt and reduce iterations to 7 (found to be enough for precision)
+            for (let k = 0; k < 7; k++) {
+              Re = Math.cbrt(C_INV_43PI / (Pfar + TWO_GAMMA / Re));
             }
             R = Re;
             R_dot = 0;
           }
-          const Vn = (4 / 3) * Math.PI * Math.pow(R, 3);
-          const Pn = (P * V) / Vn;
-          const rho_air = Pn / (287 * 293.15);
-          const v =
-            ((2 / 9) * G * Math.pow(R, 2) * (rho_air - rho_slurry)) / mu;
+
+          const R2 = R * R;
+          const Vn = FOUR_THIRDS_PI * R2 * R;
+          const Pn = PV_init / Vn;
+          const rho_air = Pn * RHO_AIR_CONST;
+          const v = V_CONST * R2 * (rho_air - rho_slurry);
           h += v * time_step;
-          Pgravity = rho_slurry * G * h;
-          Pfar = Pdegas + Pgravity;
+
+          if (h <= 0) {
+            total_time = t;
+            final_radius = R;
+            break;
+          }
+
+          Pfar = Pdegas + rho_slurry * G * h;
           total_time = t;
           final_radius = R;
-          if (h <= 0) break;
-          V = Vn;
-          P = Pn;
+
           if (i % 20 === 0)
             trajectory.push({ t: total_time, R: R * 1e6, h: h * 100, P: Pn });
         }
