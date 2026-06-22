@@ -1,0 +1,4 @@
+## 2025-05-22 - Session-based Authentication Bypass (IDOR)
+**Vulnerability:** The application used a custom session key `ukbic_user` and request payload fields to identify users in sensitive operations like payment confirmation and simulation access, rather than strictly using the authenticated `request.user` object. This allowed an attacker to impersonate other users by simply providing their username.
+**Learning:** Custom session management or trusting client-provided identifiers for security-sensitive logic creates Insecure Direct Object Reference (IDOR) risks, especially when they contradict the actual authenticated session.
+**Prevention:** Always prioritize `request.user` from the authenticated session for any operation that modifies user state or checks permissions. Avoid passing identifiers like `username` or `user_id` in request bodies if they represent the actor themselves.
