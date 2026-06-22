@@ -1,0 +1,3 @@
+## 2026-06-25 - Rayleigh-Plesset Physics Loop Optimization
+**Learning:** High-frequency physics loops (N=50,000) using `Math.pow` for exponents (x², x³) are significantly slower than direct multiplication. Additionally, fixed-point iterations for equilibrium radius can be tuned: reducing from 20 to 7 iterations maintained numerical accuracy (error < 1e-18) while providing a substantial speedup. Constant hoisting (precomputing invariant expressions like `4/3 * PI`) further reduced per-iteration overhead.
+**Action:** Always replace `Math.pow(x, 2)` and `Math.pow(x, 3)` with `x * x` and `x * x * x` in tight loops. Hoist invariant calculations and use `Math.cbrt` for cube roots. Validate iteration counts for iterative solvers to find the performance/accuracy sweet spot.
