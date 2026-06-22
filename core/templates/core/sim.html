@@ -2522,7 +2522,7 @@
             <div class="sim-controls-head">Parameters</div>
             <div class="param-lock-wrap" id="param-lock-wrap">
               <div class="param-lock-dim show" id="param-lock-dim">
-                <div class="param-lock-icon">🔒</div>
+                <div class="param-lock-icon" aria-hidden="true">🔒</div>
                 <div class="param-lock-title">Simulation locked</div>
                 <div class="param-lock-sub">Unlock with your subscription/payment to run the simulation.</div>
                 <button class="param-lock-cta" type="button" onclick="openPaymentModalFromLock()">Unlock</button>
@@ -2594,20 +2594,21 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
-              <select class="param-select" id="p-vessel">
+              <label class="param-label" for="p-vessel">Vessel Size</label>
+              <select class="param-select" id="p-vessel" name="vessel_size">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
                 <option value="200">200 L — ∅ 648 mm</option>
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-vol"
+                  name="mix_volume"
                   value="50"
                   min="1"
                   max="200"
@@ -2616,12 +2617,13 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-rho"
+                  name="density"
                   value="2200"
                   min="1000"
                   max="3500"
@@ -2630,12 +2632,13 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-mu"
+                  name="viscosity"
                   value="23.42"
                   step="0.01"
                   min="0.1"
@@ -2645,12 +2648,13 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-pdegas"
+                  name="degas_pressure"
                   value="5000"
                   min="100"
                   max="50000"
@@ -2659,12 +2663,13 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-rinit"
+                  name="initial_radius"
                   value="350"
                   min="10"
                   max="2000"
@@ -2673,12 +2678,13 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
                   class="param-input"
                   id="p-gamma"
+                  name="surface_tension"
                   value="0.041"
                   step="0.001"
                   min="0.001"
@@ -2696,7 +2702,7 @@
               <!-- Transparent Lock Overlay -->
               <div id="sim-lock-overlay" class="sim-lock-overlay hidden">
                 <div class="lock-content">
-                  <div class="lock-icon">🔒</div>
+                  <div class="lock-icon" aria-hidden="true">🔒</div>
                   <div class="lock-title">Simulation Locked</div>
                   <div class="lock-description">
                     Upgrade your subscription to access simulation features
@@ -2712,7 +2718,7 @@
           <div class="sim-results">
             <div id="sim-output">
               <div class="sim-empty">
-                <div class="sim-empty-icon">⚗</div>
+                <div class="sim-empty-icon" aria-hidden="true">⚗</div>
                 <p>
                   Set parameters and click Run to start the Rayleigh-Plesset
                   simulation.
@@ -2766,7 +2772,7 @@
       <div class="payment-modal">
         <div class="payment-modal-header">
           <h2 class="payment-modal-title">Secure Payment</h2>
-          <button class="payment-modal-close" onclick="closePaymentModal()">
+          <button class="payment-modal-close" onclick="closePaymentModal()" aria-label="Close">
             ×
           </button>
         </div>
@@ -3717,13 +3723,32 @@
           };
           const res = runPhysicsSimulation(inputs);
           renderResults(res, inputs);
-          toast('Simulation complete', '✓');
+          saveResult(res);
+          toast('Simulation complete · Saved to Results Hub', '✓');
         } catch (e) {
           toast('Error: ' + e.message, '⚠');
         } finally {
           btn.classList.remove('running');
           btn.disabled = false;
         }
+      }
+
+      function saveResult(r) {
+        const storedResults = localStorage.getItem('degas_simulation_results');
+        const results = storedResults ? JSON.parse(storedResults) : [];
+
+        const newResult = {
+          timestamp: new Date().toISOString(),
+          finalRadius: r.final_radius * 1000, // convert to mm for Results Hub
+          degasTime: r.total_time_sec,
+          calcTime: r.calc_time * 1000 // convert to ms for Results Hub
+        };
+
+        results.unshift(newResult);
+        // Limit to last 50 results
+        if (results.length > 50) results.pop();
+
+        localStorage.setItem('degas_simulation_results', JSON.stringify(results));
       }
 
       function renderResults(r, inputs) {
