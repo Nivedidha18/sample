@@ -2007,8 +2007,26 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <nav class="navbar" id="navbar" aria-label="Main Navigation">
+        <a class="nav-logo" id="nav-logo" href="#" aria-label="UKBIC Home">
+          <div class="nav-logo-mark" aria-hidden="true">UK</div>
+          <span><span>UK</span>BIC</span>
+        </a>
+        <div class="nav-tabs" id="nav-tabs" role="tablist">
+          <button class="nav-tab" data-view="home" role="tab" aria-controls="view-home">Research Hub</button>
+          <button class="nav-tab active" data-view="sim" role="tab" aria-controls="view-sim" aria-selected="true">
+            De-Gas Simulation
+          </button>
+          <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="nav-user-label"></span>
+          <button class="nav-logout" id="nav-logout" aria-label="Sign out of your account">Sign out</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
-      <nav class="bottom-nav" id="bottom-nav">
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Quick Access Navigation">
         <a href="/hub/" class="bottom-nav-item">
           <span class="bottom-nav-label">Research</span>
         </a>
@@ -2912,9 +2930,11 @@
           },
           animate ? 120 : 0
         );
-        document
-          .querySelectorAll('.nav-tab')
-          .forEach((t) => t.classList.toggle('active', t.dataset.view === id));
+        document.querySelectorAll('.nav-tab').forEach((t) => {
+          const isActive = t.dataset.view === id;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
         setTimeout(updateIndicator, 50);
       }
 
