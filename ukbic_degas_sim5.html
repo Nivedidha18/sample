@@ -3068,15 +3068,18 @@
 
       /* ─────────────────── PHYSICS ─────────────────── */
       const G = 9.81;
+      const FOUR_THIRDS_PI = (4 / 3) * Math.PI;
+      const INV_FOUR_THIRDS_PI = 1 / ((4 / 3) * Math.PI);
+
       function runPhysicsSimulation(inputs) {
         const { rho_slurry, Rinit, Pdegas, gamma, mu, VesselUsed, MixLiters } =
           inputs;
         let VD = VesselUsed === 50 ? 0.45 : VesselUsed === 100 ? 0.5 : 0.648;
         const t0 = performance.now();
         const vol_m3 = MixLiters * 0.001,
-          area = Math.PI * Math.pow(VD / 2, 2);
+          area = Math.PI * (VD * VD * 0.25);
         let h = vol_m3 / area;
-        const Vinit = (4 / 3) * Math.PI * Math.pow(Rinit, 3);
+        const Vinit = FOUR_THIRDS_PI * (Rinit * Rinit * Rinit);
         let Pgravity = rho_slurry * G * h,
           Pinit = 101325 + Pgravity,
           Pfar = Pdegas + Pgravity;
@@ -3092,36 +3095,43 @@
           total_time = 0;
         const trajectory = [];
 
+        const PVinit = Pinit * Vinit;
+        const TWO_GAMMA = 2 * gamma;
+        const TWO_GAMMA_RHO = TWO_GAMMA / rho_slurry;
+        const FOUR_NU = 4 * nu;
+        const INV_RHO = 1 / rho_slurry;
+
         function deriv(R_c, R_dot_c, Pfar_c) {
           if (R_c <= 1e-9) return [0, 0];
           const dRdt = R_dot_c;
-          const num =
-            Pfar_c * R_c -
-            (Pinit * Vinit) / ((4 / 3) * Math.PI * Math.pow(R_c, 2));
+          const R_c2 = R_c * R_c;
+          const num = Pfar_c * R_c - PVinit / (FOUR_THIRDS_PI * R_c2);
           const dd =
-            -(1 / Math.pow(R_c, 2)) *
-            (1.5 * R_c * Math.pow(R_dot_c, 2) +
-              4 * nu * R_dot_c +
-              (2 * gamma) / rho_slurry +
-              num / rho_slurry);
+            -(1 / R_c2) *
+            (1.5 * R_c * (R_dot_c * R_dot_c) +
+              FOUR_NU * R_dot_c +
+              TWO_GAMMA_RHO +
+              num * INV_RHO);
           return [dRdt, dd];
         }
         function step(R_c, R_dot_c, dt, Pfar_c) {
           const k1 = deriv(R_c, R_dot_c, Pfar_c);
+          const dt05 = dt * 0.5;
           const k2 = deriv(
-            R_c + 0.5 * dt * k1[0],
-            R_dot_c + 0.5 * dt * k1[1],
+            R_c + dt05 * k1[0],
+            R_dot_c + dt05 * k1[1],
             Pfar_c
           );
           const k3 = deriv(
-            R_c + 0.5 * dt * k2[0],
-            R_dot_c + 0.5 * dt * k2[1],
+            R_c + dt05 * k2[0],
+            R_dot_c + dt05 * k2[1],
             Pfar_c
           );
           const k4 = deriv(R_c + dt * k3[0], R_dot_c + dt * k3[1], Pfar_c);
-          const nR = R_c + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          const dt_6 = dt / 6;
+          const nR = R_c + dt_6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
           const nRd =
-            R_dot_c + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+            R_dot_c + dt_6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
           return nR < 1e-9 ? [1e-9, 0] : [nR, nRd];
         }
         for (let i = 0; i < N; i++) {
@@ -3133,21 +3143,20 @@
             R_dot = r[1];
           } else {
             time_step = 0.5;
-            const C = Pinit * Vinit;
             let Re = R;
-            for (let k = 0; k < 20; k++) {
-              const Pg = Pfar + (2 * gamma) / Re;
-              const Ve = C / Pg;
-              Re = Math.pow(Ve / ((4 / 3) * Math.PI), 1 / 3);
+            for (let k = 0; k < 7; k++) {
+              const Pg = Pfar + TWO_GAMMA / Re;
+              const Ve = PVinit / Pg;
+              Re = Math.cbrt(Ve * INV_FOUR_THIRDS_PI);
             }
             R = Re;
             R_dot = 0;
           }
-          const Vn = (4 / 3) * Math.PI * Math.pow(R, 3);
+          const Vn = FOUR_THIRDS_PI * (R * R * R);
           const Pn = (P * V) / Vn;
-          const rho_air = Pn / (287 * 293.15);
+          const rho_air = Pn / 84134.05; // 287 * 293.15
           const v =
-            ((2 / 9) * G * Math.pow(R, 2) * (rho_air - rho_slurry)) / mu;
+            (0.2222222222222222 * G * (R * R) * (rho_air - rho_slurry)) / mu;
           h += v * time_step;
           Pgravity = rho_slurry * G * h;
           Pfar = Pdegas + Pgravity;
