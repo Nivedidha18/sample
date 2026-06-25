@@ -1,0 +1,4 @@
+## 2025-05-15 - IDOR in payment and access endpoints
+**Vulnerability:** IDOR and Authentication bypass in `sim_access`, `confirm_payment`, and `payment_submit_dummy`. The endpoints relied on a client-provided `username` or a custom session variable `ukbic_user` instead of the authenticated `request.user`.
+**Learning:** Even with Django's built-in auth, developers might implement parallel, insecure identity tracking (like `ukbic_user` in the session) which can be easily manipulated or bypassed if not synchronized correctly with the primary auth state.
+**Prevention:** Always use `request.user` for identification in Django views. Use `@login_required` or explicit `request.user.is_authenticated` checks. Avoid passing identifiers like `username` in request bodies for operations on the current user.
