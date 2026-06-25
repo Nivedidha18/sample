@@ -1960,7 +1960,7 @@
             </div>
           </div>
           <div class="login-left-footer">
-            <div class="status-dot"></div>
+            <div class="status-dot" aria-hidden="true"></div>
             Systems operational
           </div>
         </div>
@@ -1972,7 +1972,7 @@
           </div>
           <form id="login-form" autocomplete="off">
             <div class="login-field">
-              <label>Username</label>
+              <label for="login-user">Username</label>
               <input
                 type="text"
                 class="login-input"
@@ -1983,7 +1983,7 @@
               />
             </div>
             <div class="login-field">
-              <label>Password</label>
+              <label for="login-pass">Password</label>
               <input
                 type="password"
                 class="login-input"
@@ -2522,7 +2522,7 @@
             <div class="sim-controls-head">Parameters</div>
             <div class="param-lock-wrap" id="param-lock-wrap">
               <div class="param-lock-dim show" id="param-lock-dim">
-                <div class="param-lock-icon">🔒</div>
+                <div class="param-lock-icon" aria-hidden="true">🔒</div>
                 <div class="param-lock-title">Simulation locked</div>
                 <div class="param-lock-sub">Unlock with your subscription/payment to run the simulation.</div>
                 <button class="param-lock-cta" type="button" onclick="openPaymentModalFromLock()">Unlock</button>
@@ -2594,7 +2594,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
+              <label class="param-label" for="p-vessel">Vessel Size</label>
               <select class="param-select" id="p-vessel">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
@@ -2602,7 +2602,7 @@
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2616,7 +2616,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2630,7 +2630,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2645,7 +2645,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2659,7 +2659,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2673,7 +2673,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2696,13 +2696,13 @@
               <!-- Transparent Lock Overlay -->
               <div id="sim-lock-overlay" class="sim-lock-overlay hidden">
                 <div class="lock-content">
-                  <div class="lock-icon">🔒</div>
+                  <div class="lock-icon" aria-hidden="true">🔒</div>
                   <div class="lock-title">Simulation Locked</div>
                   <div class="lock-description">
                     Upgrade your subscription to access simulation features
                   </div>
                   <div class="lock-badge">
-                    <span>⚡</span> Subscription Required
+                    <span aria-hidden="true">⚡</span> Subscription Required
                   </div>
                 </div>
               </div>
@@ -2712,7 +2712,7 @@
           <div class="sim-results">
             <div id="sim-output">
               <div class="sim-empty">
-                <div class="sim-empty-icon">⚗</div>
+                <div class="sim-empty-icon" aria-hidden="true">⚗</div>
                 <p>
                   Set parameters and click Run to start the Rayleigh-Plesset
                   simulation.
@@ -2766,7 +2766,7 @@
       <div class="payment-modal">
         <div class="payment-modal-header">
           <h2 class="payment-modal-title">Secure Payment</h2>
-          <button class="payment-modal-close" onclick="closePaymentModal()">
+          <button class="payment-modal-close" onclick="closePaymentModal()" aria-label="Close">
             ×
           </button>
         </div>
