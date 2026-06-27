@@ -1358,6 +1358,7 @@
         margin-bottom: 16px;
       }
       .param-label {
+        display: block;
         font-size: 11px;
         color: var(--text3);
         font-family: var(--mono);
@@ -1972,24 +1973,25 @@
           </div>
           <form id="login-form" autocomplete="off">
             <div class="login-field">
-              <label>Username</label>
+              <label for="login-user">Username</label>
               <input
                 type="text"
                 class="login-input"
                 id="login-user"
                 placeholder="your.name@ukbic.co.uk"
                 required
-                autocomplete="off"
+                autocomplete="username"
               />
             </div>
             <div class="login-field">
-              <label>Password</label>
+              <label for="login-pass">Password</label>
               <input
                 type="password"
                 class="login-input"
                 id="login-pass"
                 placeholder="••••••••••"
                 required
+                autocomplete="current-password"
               />
             </div>
             <button type="submit" class="login-btn" id="login-submit">
@@ -2594,7 +2596,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
+              <label class="param-label" for="p-vessel">Vessel Size</label>
               <select class="param-select" id="p-vessel">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
@@ -2602,7 +2604,7 @@
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2616,7 +2618,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2630,7 +2632,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2645,7 +2647,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2659,7 +2661,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2673,7 +2675,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2766,7 +2768,7 @@
       <div class="payment-modal">
         <div class="payment-modal-header">
           <h2 class="payment-modal-title">Secure Payment</h2>
-          <button class="payment-modal-close" onclick="closePaymentModal()">
+          <button class="payment-modal-close" onclick="closePaymentModal()" aria-label="Close payment modal">
             ×
           </button>
         </div>
@@ -2785,13 +2787,14 @@
 
         <form id="payment-form">
           <div class="payment-form-group">
-            <label class="payment-form-label">Cardholder Name</label>
+            <label class="payment-form-label" for="card-name">Cardholder Name</label>
             <input
               type="text"
               class="payment-form-input"
               id="card-name"
               placeholder="Name on card"
               required
+              autocomplete="name"
             />
           </div>
 
