@@ -1,0 +1,4 @@
+## 2025-05-15 - Broken Access Control / IDOR in Payment and Access API
+**Vulnerability:** API endpoints (`sim_access`, `confirm_payment`, `payment_submit_dummy`) relied on client-provided `username` fields in JSON payloads or a custom session variable `ukbic_user` to identify users and update their subscription plans. This allowed any user (or even unauthenticated users) to modify any other user's account by spoofing the username.
+**Learning:** Reliance on client-provided identifiers for server-side state changes, especially those involving authorization or payment, bypasses standard authentication checks. Django's session-based `request.user` should always be the source of truth for the currently authenticated user.
+**Prevention:** Always enforce `request.user.is_authenticated` and use `request.user` directly instead of reading user identifiers from request payloads or custom session keys for sensitive operations.
