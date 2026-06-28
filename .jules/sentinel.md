@@ -1,0 +1,4 @@
+## 2025-05-22 - Fix IDOR in simulation access and payment endpoints
+**Vulnerability:** The application relied on client-provided `username` fields in JSON payloads or a custom session key `ukbic_user` to identify users and update their subscription plans. This allowed for Insecure Direct Object Reference (IDOR), where an authenticated user could modify another user's plan by spoofing their username in the request.
+**Learning:** Relying on client-provided identifiers for authentication or authorization context is a common source of IDOR. In Django, `request.user` should always be the source of truth for the currently authenticated user.
+**Prevention:** Always use `request.user` to identify the user for sensitive operations. Ensure endpoints enforcing user-specific logic require authentication and fail securely with a 401 Unauthorized response for unauthenticated requests. Avoid storing redundant or spoofable user identifiers in the session or payloads.
