@@ -1,0 +1,4 @@
+## 2026-06-30 - IDOR in Payment and Access Endpoints
+**Vulnerability:** Insecure Direct Object Reference (IDOR) where sensitive endpoints (sim_access, payment_submit_dummy, confirm_payment) relied on a client-provided 'username' field instead of the authenticated 'request.user' context. This allowed any user to modify or view the subscription plans of other users.
+**Learning:** Relying on client-provided identifiers for authenticated operations is a critical security risk. Django's session-based 'request.user' should always be the source of truth for the current user's identity in a multi-tenant or multi-user application.
+**Prevention:** Always use 'request.user' for operations involving user-specific data or state. Explicitly check for authentication and return 401 status codes for API endpoints to fail securely and inform the client.
