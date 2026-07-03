@@ -2007,6 +2007,24 @@
 
     <!-- ══════════ APP ══════════ -->
     <div id="app-page" class="page">
+      <nav class="navbar" id="navbar">
+        <a class="nav-logo" id="nav-logo">
+          <div class="nav-logo-mark">UK</div>
+          <span><span>UK</span>BIC</span>
+        </a>
+        <div class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab" data-view="home">Research Hub</button>
+          <button class="nav-tab active" data-view="sim">
+            De-Gas Simulation
+          </button>
+          <div class="nav-indicator" id="nav-indicator"></div>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="nav-user-label"></span>
+          <button class="nav-logout" id="nav-logout">Sign out</button>
+        </div>
+      </nav>
+
       <!-- Bottom Navigation -->
       <nav class="bottom-nav" id="bottom-nav">
         <a href="/hub/" class="bottom-nav-item">
@@ -2836,7 +2854,6 @@
 
 
       /* ─────────────────── CREDENTIALS ─────────────────── */
-      const CREDS = { admin: 'admin', helen: 'walker', andrew: 'robinson' };
       let loggedInUser = '';
       let simChart1 = null,
         simChart2 = null;
@@ -3519,7 +3536,6 @@
 
         const dummyPayload = {
           plan: chosenPlan,
-          username: loggedInUser,
         };
 
         const submit = await fetch('/payment/submit-dummy/', {
@@ -3607,7 +3623,6 @@
                 body: JSON.stringify({
                   payment_intent_id: paymentIntent.id,
                   plan: currentPaymentPlan,
-                  username: loggedInUser,
                 }),
               });
 
