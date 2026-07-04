@@ -3519,7 +3519,6 @@
 
         const dummyPayload = {
           plan: chosenPlan,
-          username: loggedInUser,
         };
 
         const submit = await fetch('/payment/submit-dummy/', {
@@ -3607,7 +3606,6 @@
                 body: JSON.stringify({
                   payment_intent_id: paymentIntent.id,
                   plan: currentPaymentPlan,
-                  username: loggedInUser,
                 }),
               });
 
