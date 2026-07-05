@@ -3387,13 +3387,13 @@
       }
 
       /* ─────────────────── STRIPE PAYMENT ─────────────────── */
-      let stripe = null;
-      let cardElement = null;
-      let currentPaymentPlan = 'standard';
-      let paymentIntentClientSecret = null;
+      var stripe = null;
+      var cardElement = null;
+      var currentPaymentPlan = 'standard';
+      var paymentIntentClientSecret = null;
 
       // Plan pricing info
-      const PLAN_PRICING = {
+      var PLAN_PRICING = {
         standard: {
           name: 'Standard Plan',
           price: '£29.99',
@@ -3519,7 +3519,6 @@
 
         const dummyPayload = {
           plan: chosenPlan,
-          username: loggedInUser,
         };
 
         const submit = await fetch('/payment/submit-dummy/', {
@@ -3607,7 +3606,6 @@
                 body: JSON.stringify({
                   payment_intent_id: paymentIntent.id,
                   plan: currentPaymentPlan,
-                  username: loggedInUser,
                 }),
               });
 
