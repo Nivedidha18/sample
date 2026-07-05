@@ -1312,6 +1312,7 @@
         margin-bottom: 16px;
       }
       .param-label {
+        display: block;
         font-size: 11px;
         color: var(--text3);
         font-family: var(--mono);
@@ -1811,7 +1812,7 @@
           </div>
           <form id="login-form" autocomplete="off">
             <div class="login-field">
-              <label>Username</label>
+              <label for="login-user">Username</label>
               <input
                 type="text"
                 class="login-input"
@@ -1822,7 +1823,7 @@
               />
             </div>
             <div class="login-field">
-              <label>Password</label>
+              <label for="login-pass">Password</label>
               <input
                 type="password"
                 class="login-input"
@@ -2427,7 +2428,7 @@
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Vessel Size</div>
+              <label class="param-label" for="p-vessel">Vessel Size</label>
               <select class="param-select" id="p-vessel">
                 <option value="50">50 L — ∅ 450 mm</option>
                 <option value="100">100 L — ∅ 500 mm</option>
@@ -2435,7 +2436,7 @@
               </select>
             </div>
             <div class="param-group">
-              <div class="param-label">Mix Volume</div>
+              <label class="param-label" for="p-vol">Mix Volume</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2444,12 +2445,13 @@
                   value="50"
                   min="1"
                   max="200"
+                  inputmode="numeric"
                 />
                 <span class="param-unit">L</span>
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Slurry Density ρ</div>
+              <label class="param-label" for="p-rho">Slurry Density ρ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2458,12 +2460,13 @@
                   value="2200"
                   min="1000"
                   max="3500"
+                  inputmode="numeric"
                 />
                 <span class="param-unit">kg/m³</span>
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Dynamic Viscosity μ</div>
+              <label class="param-label" for="p-mu">Dynamic Viscosity μ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2473,12 +2476,13 @@
                   step="0.01"
                   min="0.1"
                   max="500"
+                  inputmode="decimal"
                 />
                 <span class="param-unit">Pa·s</span>
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Degas Pressure</div>
+              <label class="param-label" for="p-pdegas">Degas Pressure</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2487,12 +2491,13 @@
                   value="5000"
                   min="100"
                   max="50000"
+                  inputmode="numeric"
                 />
                 <span class="param-unit">Pa</span>
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Initial Bubble Radius</div>
+              <label class="param-label" for="p-rinit">Initial Bubble Radius</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2501,12 +2506,13 @@
                   value="350"
                   min="10"
                   max="2000"
+                  inputmode="numeric"
                 />
                 <span class="param-unit">μm</span>
               </div>
             </div>
             <div class="param-group">
-              <div class="param-label">Surface Tension γ</div>
+              <label class="param-label" for="p-gamma">Surface Tension γ</label>
               <div class="param-row">
                 <input
                   type="number"
@@ -2516,6 +2522,7 @@
                   step="0.001"
                   min="0.001"
                   max="0.1"
+                  inputmode="decimal"
                 />
                 <span class="param-unit">N/m</span>
               </div>
@@ -2527,7 +2534,7 @@
           </div>
 
           <div class="sim-results">
-            <div id="sim-output">
+            <div id="sim-output" aria-live="polite">
               <div class="sim-empty">
                 <div class="sim-empty-icon">⚗</div>
                 <p>
@@ -2583,7 +2590,7 @@
       <div class="payment-modal">
         <div class="payment-modal-header">
           <h2 class="payment-modal-title">Secure Payment</h2>
-          <button class="payment-modal-close" onclick="closePaymentModal()">
+          <button class="payment-modal-close" onclick="closePaymentModal()" aria-label="Close">
             ×
           </button>
         </div>
@@ -2602,7 +2609,7 @@
 
         <form id="payment-form">
           <div class="payment-form-group">
-            <label class="payment-form-label">Cardholder Name</label>
+            <label class="payment-form-label" for="card-name">Cardholder Name</label>
             <input
               type="text"
               class="payment-form-input"
