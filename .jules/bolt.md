@@ -1,0 +1,3 @@
+## 2025-05-20 - Physics Simulation Loop Optimization
+**Learning:** High-frequency physics loops in JavaScript (Rayleigh-Plesset ODE solver) are heavily bottlenecked by expensive calls like `Math.pow(x, n)` and redundant divisions. Hoisting constants and using `Math.cbrt()` for cube roots significantly improves performance. Reducing equilibrium radius iterations from 20 to 7 maintains numerical stability while providing a substantial speedup.
+**Action:** Always audit numerical loops for hoisting opportunities and replace `Math.pow` with direct multiplication or specialized functions like `Math.cbrt`.
