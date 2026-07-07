@@ -1,0 +1,4 @@
+## 2025-05-22 - IDOR in Payment and Access Endpoints
+**Vulnerability:** Insecure Direct Object Reference (IDOR) in `sim_access`, `confirm_payment`, and `payment_submit_dummy` views.
+**Learning:** The application was trusting a `username` parameter provided in the JSON payload or session to identify the user for profile updates and access checks, even when an authenticated `request.user` was available. This allowed authenticated users to potentially upgrade or access other users' plans by manipulating the payload.
+**Prevention:** Always prioritize `request.user` from the authenticated session context over any client-provided identifiers for sensitive operations. Ensure endpoints enforcing authorization return appropriate 401/403 status codes instead of silent failure or 200 OK with "error" fields.
