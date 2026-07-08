@@ -2846,8 +2846,8 @@
         const saved = sessionStorage.getItem('ukbic_user');
           if (saved) {
           loggedInUser = saved;
-          document.getElementById('nav-user-label').textContent =
-            saved + '@ukbic.co.uk';
+          const userLabel = document.getElementById('nav-user-label');
+          if (userLabel) userLabel.textContent = saved + '@ukbic.co.uk';
           const lp = document.getElementById('login-page');
           if (lp) lp.remove();
           document.getElementById('app-page').classList.add('active');
@@ -3199,9 +3199,10 @@
           if (data.ok) {
             loggedInUser = data.user;
             sessionStorage.setItem('ukbic_user', data.user);
-            document.getElementById('nav-user-label').textContent = u.includes('@')
-              ? u
-              : u + '@ukbic.co.uk';
+            const userLabel = document.getElementById('nav-user-label');
+            if (userLabel) {
+              userLabel.textContent = u.includes('@') ? u : u + '@ukbic.co.uk';
+            }
             const lp = document.getElementById('login-page');
             lp.style.transition = 'opacity 0.35s ease';
             lp.style.opacity = '0';
