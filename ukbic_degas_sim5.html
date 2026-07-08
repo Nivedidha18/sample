@@ -2527,7 +2527,7 @@
           </div>
 
           <div class="sim-results">
-            <div id="sim-output">
+            <div id="sim-output" aria-live="polite">
               <div class="sim-empty">
                 <div class="sim-empty-icon">⚗</div>
                 <p>
@@ -2583,7 +2583,7 @@
       <div class="payment-modal">
         <div class="payment-modal-header">
           <h2 class="payment-modal-title">Secure Payment</h2>
-          <button class="payment-modal-close" onclick="closePaymentModal()">
+          <button class="payment-modal-close" onclick="closePaymentModal()" aria-label="Close">
             ×
           </button>
         </div>
@@ -3453,6 +3453,23 @@
           simChart2.destroy();
           simChart2 = null;
         }
+
+        // Persist results to localStorage for Results Hub
+        try {
+          const newResult = {
+            timestamp: new Date().toISOString(),
+            finalRadius: r.final_radius * 1000, // Convert to mm as expected by results page
+            degasTime: r.total_time_sec,
+            calcTime: r.calc_time * 1000, // Convert to ms
+            inputs: inputs
+          };
+          const existingResults = JSON.parse(localStorage.getItem('degas_simulation_results') || '[]');
+          existingResults.unshift(newResult);
+          localStorage.setItem('degas_simulation_results', JSON.stringify(existingResults.slice(0, 50)));
+        } catch (e) {
+          console.error('Failed to persist results:', e);
+        }
+
         const R_um = (r.final_radius * 1e6).toFixed(2);
         const t_min = r.total_time_min.toFixed(2);
         const t_sec = r.total_time_sec.toFixed(1);
@@ -3467,6 +3484,10 @@
           hS.push(parseFloat(traj[i].h.toFixed(2)));
         }
         out.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <div style="font-size: 11px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.8px; text-transform: uppercase;">Simulation Success</div>
+      <a href="/results/" class="sim-ref" style="font-size: 11px;">View in Results Hub →</a>
+    </div>
     <div class="results-grid">
       <div class="result-card hi">
         <div class="result-label">Final radius</div>
